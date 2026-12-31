@@ -1,4 +1,3 @@
-using Celeste.Mod.QuickTools.Ghost;
 using Celeste.Mod.QuickTools.Quicksave;
 
 namespace Celeste.Mod.QuickTools.Storage;
@@ -30,21 +29,6 @@ internal sealed record EntityStoreProfile(
         FileNotFoundMessage: "Quicksave file not found: {0}",
         FolderNotFoundMessage: "Quicksave folder not found: {0}",
         RootCannotDeleteMessage: "The Quicksaves root folder cannot be deleted."
-    );
-
-    public static EntityStoreProfile Ghost { get; } = new(
-        RootFolderName: "Ghosts",
-        Extension: GhostConstants.Extension,
-        TempFolderName: GhostConstants.TempFolderName,
-        TempTasPrefix: GhostConstants.TempTasPrefix,
-        EntityLabel: "ghost",
-        RootFolderLabel: "Ghosts",
-        InvalidSubdirectoryMessage: "Invalid ghost subdirectory.",
-        OutsideRootMessage: "Path must stay within the Ghosts folder.",
-        InvalidFilePathMessage: "Ghost path must point to a .ghost file.",
-        FileNotFoundMessage: "Ghost file not found: {0}",
-        FolderNotFoundMessage: "Ghost folder not found: {0}",
-        RootCannotDeleteMessage: "The Ghosts root folder cannot be deleted."
     );
 
     public string MoveConflictMessage(string destination) =>

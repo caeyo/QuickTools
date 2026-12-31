@@ -1,4 +1,5 @@
 using Celeste.Mod.ImGuiHelper;
+using Celeste.Mod.QuickTools.Module;
 using Microsoft.Xna.Framework;
 
 namespace Celeste.Mod.QuickTools.UI;
@@ -11,27 +12,32 @@ internal sealed class QuicksaveBrowserHandler : ImGuiHandler {
     private readonly BrowserProfile profile = BrowserProfile.Quicksave;
     private readonly BrowserWindowChrome chrome;
 
-    private ModBrowserCoordinator? coordinator;
-
     public QuicksaveBrowserHandler() {
         Instance = this;
         Visible = false;
 
-        BrowserState state1 = new(profile);
+        BrowserState state = new(profile);
         BrowserView view = null!;
         QuicksaveBrowserCommands commands = new(
             profile,
-            state1,
-            ModBrowserCoordinator.CloseAll,
+            state,
+            Close,
             entry => view.QueueActivate(entry)
         );
-        view = new BrowserView(profile, state1, commands);
-        BrowserModals modals = new(profile, state1, commands);
-        chrome = new BrowserWindowChrome(profile, state1, view, modals);
+        view = new BrowserView(profile, state, commands);
+        BrowserModals modals = new(profile, state, commands);
+        chrome = new BrowserWindowChrome(profile, state, view, modals);
     }
 
     public override void Update(GameTime gameTime) {
-        coordinator?.Update(gameTime);
+        ButtonBinding openBrowser = QuickToolsModule.Settings.OpenBrowser;
+        if (Visible || !openBrowser.Pressed) {
+            return;
+        }
+
+        openBrowser.ConsumePress();
+        openBrowser.ConsumeBuffer();
+        Open();
     }
 
     public override void Render() {
@@ -42,15 +48,9 @@ internal sealed class QuicksaveBrowserHandler : ImGuiHandler {
         chrome.Render();
     }
 
-    internal void SetCoordinator(ModBrowserCoordinator value) => coordinator = value;
-
-    public void Open(bool focusWindow = true) {
-        BrowserNavigation.EnsureRootExists(profile);
-
-        bool openingFirst = !ModBrowserCoordinator.AnyVisible;
-        chrome.Open(focusWindow);
+    private void Open() {
+        chrome.Open();
         Visible = true;
-        chrome.NotifyOpened(openingFirst);
     }
 
     public void Close() {
@@ -60,18 +60,7 @@ internal sealed class QuicksaveBrowserHandler : ImGuiHandler {
 
         Visible = false;
         chrome.Close();
-        chrome.NotifyClosed(ModBrowserCoordinator.AnyVisible);
     }
 
-    internal void SetNextWindowPos(System.Numerics.Vector2 pos, System.Numerics.Vector2 pivot) {
-        chrome.SetNextWindowPos(pos, pivot);
-    }
-
-    internal bool TryCancelOnEscape() {
-        if (!Visible) {
-            return false;
-        }
-
-        return chrome.TryCancelOnEscape();
-    }
+    internal bool TryCancelOnEscape() => chrome.TryCancelOnEscape();
 }

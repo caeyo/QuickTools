@@ -21,12 +21,7 @@ internal class TasActionsMapper {
         grabSlot = TasPressSlot.None;
     }
 
-    public void Sample(
-        Level level,
-        Player? player,
-        InputLineBuffer primary,
-        InputLineBuffer? secondary = null
-    ) {
+    public void Sample(Level level, Player? player, InputLineBuffer buffer) {
         currActions.Clear();
         float? featherAngle = null;
         float? featherMagnitude = null;
@@ -41,8 +36,7 @@ internal class TasActionsMapper {
         }
         AppendMenuInputs(level, menu, currActions);
 
-        primary.PushFrame(currActions, featherAngle, featherMagnitude);
-        secondary?.PushFrame(currActions, featherAngle, featherMagnitude);
+        buffer.PushFrame(currActions, featherAngle, featherMagnitude);
     }
 
     private static void AppendMovement(

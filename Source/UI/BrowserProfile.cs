@@ -30,18 +30,4 @@ internal sealed record BrowserProfile(
         InlineEditFieldId: "##inline_edit",
         EmptyContextMenuId: "empty_ctx"
     );
-
-    public static BrowserProfile Ghost { get; } = new(
-        Store: EntityStoreProfile.Ghost,
-        RootLabel: "Ghosts",
-        IdPrefix: "ghost_",
-        WindowId: "Ghost Browser",
-        DragPayloadType: "GHOST_FILE",
-        DeleteModalId: "Ghost Confirm Delete",
-        ConflictModalId: "Ghost Conflict",
-        ListChildId: "GhostEntryList",
-        InlineEditChildId: "GhostInlineEdit",
-        InlineEditFieldId: "##ghost_inline_edit",
-        EmptyContextMenuId: "ghost_empty_ctx"
-    );
 }

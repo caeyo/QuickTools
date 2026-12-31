@@ -21,27 +21,18 @@ internal static class BrowserInputHooks {
 
     internal static void OnBrowserClosed() => HotkeyBlocker.Detach();
 
-    private static bool ShouldPauseScreenWipe => ModBrowserCoordinator.AnyVisible;
-
     private static void OnMInputUpdate(On.Monocle.MInput.orig_Update orig) {
         orig();
 
-        if (!ModBrowserCoordinator.AnyVisible) {
+        if (QuicksaveBrowserHandler.Instance is not { Visible: true } browser) {
             return;
         }
 
-        if (Input.ESC.Pressed) {
-            if (!TryCancelBrowserSubOperation()) {
-                ModBrowserCoordinator.CloseAll();
-            }
+        if (Input.ESC.Pressed && !browser.TryCancelOnEscape()) {
+            browser.Close();
         }
 
         ConsumeUnderlyingInput();
-    }
-
-    private static bool TryCancelBrowserSubOperation() {
-        return QuicksaveBrowserHandler.Instance?.TryCancelOnEscape() == true
-            || GhostBrowserHandler.Instance?.TryCancelOnEscape() == true;
     }
 
     private static void ConsumeUnderlyingInput() {
@@ -57,7 +48,7 @@ internal static class BrowserInputHooks {
     }
 
     private static void OnScreenWipeUpdate(On.Celeste.ScreenWipe.orig_Update orig, ScreenWipe self, Scene scene) {
-        if (ShouldPauseScreenWipe) {
+        if (QuicksaveBrowserHandler.Instance is { Visible: true }) {
             return;
         }
 

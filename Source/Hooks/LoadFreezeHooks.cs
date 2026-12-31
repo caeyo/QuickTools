@@ -1,4 +1,3 @@
-using Celeste.Mod.QuickTools.Ghost.Playback;
 using Celeste.Mod.QuickTools.Playback;
 
 namespace Celeste.Mod.QuickTools.Hooks;
@@ -18,6 +17,5 @@ internal static class LoadFreezeHooks {
     private static void OnMInputUpdate(On.Monocle.MInput.orig_Update orig) {
         orig();
         QuicksaveLoadFreeze.OnAfterInputUpdate();
-        GhostRaceController.TryStartOnPlayerInput();
     }
 }

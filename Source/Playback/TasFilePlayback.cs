@@ -11,11 +11,7 @@ internal sealed class TasPlaybackFileState {
 internal static class TasFilePlayback {
     public static void ScheduleStart(
         TasPlaybackFileState state,
-        string tasFilePath,
-        string? orphanedTempPath,
-        bool autoStart,
-        Func<string, bool> isTempPlaybackPath,
-        string logTag
+        string tasFilePath
     ) {
         string fullPath = Path.GetFullPath(tasFilePath);
         state.TempTasPath = fullPath;
@@ -30,16 +26,8 @@ internal static class TasFilePlayback {
                 state.FilePathOverridden = true;
             }
 
-            if (autoStart) {
-                Manager.NextState = Manager.State.Running;
-            }
-
+            Manager.NextState = Manager.State.Running;
             Manager.Controller.FilePath = fullPath;
-
-            if (orphanedTempPath != null
-                && !string.Equals(orphanedTempPath, fullPath, StringComparison.OrdinalIgnoreCase)) {
-                TryDeleteTempFile(orphanedTempPath, isTempPlaybackPath, logTag);
-            }
         });
     }
 

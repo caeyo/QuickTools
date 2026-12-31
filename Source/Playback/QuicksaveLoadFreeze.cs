@@ -1,4 +1,3 @@
-using Celeste.Mod.QuickTools.Hooks;
 using Celeste.Mod.QuickTools.Quicksave;
 using Monocle;
 
@@ -53,7 +52,6 @@ internal static class QuicksaveLoadFreeze {
         foreach (VirtualInput t in UnfreezeInputs) {
             if (IsActive(t)) {
                 Cancel();
-                GhostPlaybackHooks.OnLoadFreezeEnded();
                 Logger.Info(QuicksaveConstants.LogTag, "Resumed after input.");
                 return;
             }

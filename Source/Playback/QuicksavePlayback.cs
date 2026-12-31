@@ -1,4 +1,3 @@
-using Celeste.Mod.QuickTools.Ghost.Playback;
 using Celeste.Mod.QuickTools.Interop;
 using Celeste.Mod.QuickTools.Module;
 using Celeste.Mod.QuickTools.Quicksave;
@@ -13,8 +12,6 @@ internal static class QuicksavePlayback {
     private static bool playbackStarted;
     private static readonly TasPlaybackFileState FileState = new();
     private static QuicksaveData? loadedQuicksave;
-    private static InputTimelineRestorer.GhostRestoreMode seedGhostMode =
-        InputTimelineRestorer.GhostRestoreMode.AlwaysAnchor;
 
     public static bool IsWatching => watching;
 
@@ -23,32 +20,18 @@ internal static class QuicksavePlayback {
         watching = false;
         playbackStarted = false;
         loadedQuicksave = null;
-        PlaybackCoordinator.Clear(ActivePlayback.QuicksaveAnchor);
     }
 
-    public static void Start(
-        string tasFilePath,
-        QuicksaveData loaded,
-        InputTimelineRestorer.GhostRestoreMode ghostSeedMode = InputTimelineRestorer.GhostRestoreMode.AlwaysAnchor
-    ) {
-        PlaybackCoordinator.Begin(ActivePlayback.QuicksaveAnchor);
+    public static void Start(string tasFilePath, QuicksaveData loaded) {
+        Reset();
 
-        string? orphanedTemp = FileState.TempTasPath;
         loadedQuicksave = loaded.Clone();
-        seedGhostMode = ghostSeedMode;
         watching = true;
         playbackStarted = false;
 
         QuicksaveLoadFreeze.Cancel();
 
-        TasFilePlayback.ScheduleStart(
-            FileState,
-            tasFilePath,
-            orphanedTemp,
-            autoStart: true,
-            QuicksavePath.IsTempPlaybackPath,
-            QuicksaveConstants.LogTag
-        );
+        TasFilePlayback.ScheduleStart(FileState, tasFilePath);
     }
 
     public static void OnEngineUpdate() {
@@ -82,45 +65,26 @@ internal static class QuicksavePlayback {
         }
 
         TasFilePlayback.Cleanup(FileState, QuicksavePath.IsTempPlaybackPath, QuicksaveConstants.LogTag);
-        RaiseSeedNeeded();
-
-        if (GhostRaceController.IsArmed) {
-            GhostRaceController.OnAnchorPlaybackComplete();
-
-            if (ShouldSavestateOnLoad() && SpeedrunToolBridge.TrySaveState()) {
-                Logger.Info(
-                    QuicksaveConstants.LogTag,
-                    "Quicksave playback finished; created SpeedrunTool savestate for ghost race anchor."
-                );
-                PlaybackCoordinator.Clear(ActivePlayback.QuicksaveAnchor);
-                return;
-            }
-
-            QuicksaveLoadFreeze.Begin();
-            Logger.Info(QuicksaveConstants.LogTag, "Ghost race anchor finished; waiting for input.");
-            PlaybackCoordinator.Clear(ActivePlayback.QuicksaveAnchor);
-            return;
-        }
+        SeedTracker();
 
         if (ShouldSavestateOnLoad() && SpeedrunToolBridge.TrySaveState()) {
             Logger.Info(QuicksaveConstants.LogTag, "Quicksave playback finished; created SpeedrunTool savestate.");
-            PlaybackCoordinator.Clear(ActivePlayback.QuicksaveAnchor);
             return;
         }
 
         QuicksaveLoadFreeze.Begin();
         Logger.Info(QuicksaveConstants.LogTag, "Quicksave playback finished; CelesteTAS stopped.");
-        PlaybackCoordinator.Clear(ActivePlayback.QuicksaveAnchor);
     }
 
-    private static void RaiseSeedNeeded() {
+    private static void SeedTracker() {
         QuicksaveData? data = loadedQuicksave;
         loadedQuicksave = null;
         if (data == null) {
             return;
         }
 
-        InputTimelineRestorer.Restore(data, seedGhostMode);
+        QuicksaveTracker.SeedFrom(data);
+        GameplayInputRecorder.ResetMapper();
         Logger.Info(
             QuicksaveConstants.LogTag,
             $"Seeded input tracker with {data.Inputs.Count} lines from loaded quicksave."

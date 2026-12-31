@@ -1,5 +1,4 @@
 using Celeste.Mod.ImGuiHelper;
-using Celeste.Mod.QuickTools.Ghost;
 using Celeste.Mod.QuickTools.Hooks;
 using Celeste.Mod.QuickTools.Interop;
 using Celeste.Mod.QuickTools.Quicksave;
@@ -19,18 +18,14 @@ public class QuickToolsModule : EverestModule {
     public override Type SaveDataType => typeof(QuickToolsSaveData);
     public static QuickToolsSaveData SaveData => (QuickToolsSaveData) Instance._SaveData;
 
-    private QuicksaveBrowserHandler? quicksaveBrowserHandler;
-    private GhostBrowserHandler? ghostBrowserHandler;
-    private ModBrowserCoordinator? browserCoordinator;
+    private QuicksaveBrowserHandler? browserHandler;
 
     public QuickToolsModule() {
         Instance = this;
 #if DEBUG
         Logger.SetLogLevel(QuicksaveConstants.LogTag, LogLevel.Verbose);
-        Logger.SetLogLevel(GhostConstants.LogTag, LogLevel.Verbose);
 #else
         Logger.SetLogLevel(QuicksaveConstants.LogTag, LogLevel.Info);
-        Logger.SetLogLevel(GhostConstants.LogTag, LogLevel.Info);
 #endif
     }
 
@@ -49,43 +44,21 @@ public class QuickToolsModule : EverestModule {
         PlaybackHooks.Apply();
         LoadFreezeHooks.Apply();
         SpeedrunToolSaveLoadImports.Apply();
-        SpeedrunToolRaceTimer.WarmUp();
-        GhostRecordingHooks.Apply();
-        GhostPlaybackHooks.Apply();
 
-        quicksaveBrowserHandler = new QuicksaveBrowserHandler();
-        ghostBrowserHandler = new GhostBrowserHandler();
-        browserCoordinator = new ModBrowserCoordinator(quicksaveBrowserHandler, ghostBrowserHandler);
-        quicksaveBrowserHandler.SetCoordinator(browserCoordinator);
-
+        browserHandler = new QuicksaveBrowserHandler();
         if (!ImGuiManager.Handlers.OfType<QuicksaveBrowserHandler>().Any()) {
-            ImGuiManager.Handlers.Add(quicksaveBrowserHandler);
-        }
-
-        if (!ImGuiManager.Handlers.OfType<GhostBrowserHandler>().Any()) {
-            ImGuiManager.Handlers.Add(ghostBrowserHandler);
+            ImGuiManager.Handlers.Add(browserHandler);
         }
     }
 
     public override void Unload() {
-        if (quicksaveBrowserHandler != null) {
-            quicksaveBrowserHandler.Close();
-            ImGuiManager.Handlers.Remove(quicksaveBrowserHandler);
+        if (browserHandler != null) {
+            browserHandler.Close();
+            ImGuiManager.Handlers.Remove(browserHandler);
             QuicksaveBrowserHandler.ClearInstance();
-            quicksaveBrowserHandler = null;
+            browserHandler = null;
         }
 
-        if (ghostBrowserHandler != null) {
-            ghostBrowserHandler.Close();
-            ImGuiManager.Handlers.Remove(ghostBrowserHandler);
-            GhostBrowserHandler.ClearInstance();
-            ghostBrowserHandler = null;
-        }
-
-        browserCoordinator = null;
-
-        GhostPlaybackHooks.Unapply();
-        GhostRecordingHooks.Unapply();
         LoadFreezeHooks.Unapply();
         PlaybackHooks.Unapply();
         RecordingHooks.Unapply();

@@ -44,7 +44,7 @@ internal static class QuicksaveService {
             QuicksavePath.TempDirectory,
             QuicksaveConstants.TempTasPrefix
         );
-        SessionLoadHelper.WriteAnchorTasFile(tempTasPath, data.Inputs, appendLoadFreezeFrame: true);
+        SessionLoadHelper.WriteTasFile(tempTasPath, data.Inputs);
 
         Engine.Scene = new LevelLoader(session);
         QuicksavePlayback.Start(tempTasPath, data);

@@ -42,28 +42,16 @@ internal static class SessionLoadHelper {
         return speed == PlaybackSpeed.Max ? "***" : $"***{(int) speed}";
     }
 
-    public static void WriteAnchorTasFile(
-        string path,
-        IReadOnlyList<string> anchorInputs,
-        IReadOnlyList<string>? inputsAfterBreakpoint = null,
-        bool appendLoadFreezeFrame = false
-    ) {
+    public static void WriteTasFile(string path, IReadOnlyList<string> inputs) {
         using StreamWriter writer = new(path, false, TasFileEncoding);
 
-        foreach (string line in anchorInputs) {
+        foreach (string line in inputs) {
             TasLineFormatter.WriteFileLine(writer, line);
         }
 
         writer.WriteLine(GetPlaybackBreakpointLine());
 
-        if (inputsAfterBreakpoint != null) {
-            foreach (string line in inputsAfterBreakpoint) {
-                TasLineFormatter.WriteFileLine(writer, line);
-            }
-        }
-
-        if (appendLoadFreezeFrame) {
-            TasLineFormatter.WriteFileLine(writer, "1");
-        }
+        // Neutral frame after the breakpoint, where playback pauses and the load freeze takes over
+        TasLineFormatter.WriteFileLine(writer, "1");
     }
 }

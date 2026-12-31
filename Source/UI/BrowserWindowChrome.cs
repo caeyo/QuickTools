@@ -58,14 +58,14 @@ internal sealed class BrowserWindowChrome(
         view.FlushPendingActivate();
     }
 
-    public void Open(bool focusWindow) {
+    public void Open() {
         BrowserNavigation.EnsureRootExists(profile);
 
         state.NavigateTo(state.DirectoryRecall.ResolveOpenDirectory(BrowserNavigation.RootPath(profile)));
         state.ResetTransient();
         view.ResetTransient();
         modals.ResetTransient();
-        state.FocusWindow = focusWindow;
+        state.FocusWindow = true;
 
         savedMouseVisible = Engine.Instance.IsMouseVisible;
         Engine.Instance.IsMouseVisible = true;
@@ -80,13 +80,8 @@ internal sealed class BrowserWindowChrome(
         appliedUiScale = 0f;
         forceWindowSize = true;
 
-        RecordingSessionControls.SuspendAll();
-    }
-
-    public void NotifyOpened(bool openingFirst) {
-        if (openingFirst) {
-            BrowserInputHooks.OnBrowserOpened();
-        }
+        GameplayInputRecorder.Suspend();
+        BrowserInputHooks.OnBrowserOpened();
     }
 
     public void Close() {
@@ -104,21 +99,12 @@ internal sealed class BrowserWindowChrome(
         }
 
         appliedFreeze = false;
-        RecordingSessionControls.ResumeAll();
+        GameplayInputRecorder.Resume();
         Engine.Instance.IsMouseVisible = savedMouseVisible;
 
         MInput.Disabled = false;
         MInput.Active = true;
-    }
-
-    public void NotifyClosed(bool anyStillVisible) {
-        if (!anyStillVisible) {
-            BrowserInputHooks.OnBrowserClosed();
-        }
-    }
-
-    public void SetNextWindowPos(System.Numerics.Vector2 pos, System.Numerics.Vector2 pivot) {
-        ImGui.SetNextWindowPos(pos, ImGuiCond.Always, pivot);
+        BrowserInputHooks.OnBrowserClosed();
     }
 
     public bool TryCancelOnEscape() {

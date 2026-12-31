@@ -16,12 +16,6 @@ public class QuickToolsSettings : EverestModuleSettings {
     [SettingName("modoptions_quicktools_savestateonquicksaveload")]
     public bool SavestateOnQuicksaveLoad { get; set; } = true;
 
-    [SettingName("modoptions_quicktools_addtimertorace")]
-    public bool AddTimerToRace { get; set; } = true;
-
-    [SettingName("modoptions_quicktools_resyncghostonroomtransition")]
-    public bool ResyncGhostOnRoomTransition { get; set; }
-
     [SettingName("modoptions_quicktools_browseruiscale")]
     public int BrowserUiScalePercent { get; set; } = 100;
 
@@ -48,19 +42,6 @@ public class QuickToolsSettings : EverestModuleSettings {
                 Dialog.Clean("modoptions_quicktools_savestateonquicksaveload"),
                 SavestateOnQuicksaveLoad
             ).Change(value => SavestateOnQuicksaveLoad = value)
-        );
-    }
-
-    public void CreateAddTimerToRaceEntry(TextMenu menu, bool inGame) {
-        if (!Interop.SpeedrunToolBridge.IsLoaded) {
-            return;
-        }
-
-        menu.Add(
-            new TextMenu.OnOff(
-                Dialog.Clean("modoptions_quicktools_addtimertorace"),
-                AddTimerToRace
-            ).Change(value => AddTimerToRace = value)
         );
     }
 }

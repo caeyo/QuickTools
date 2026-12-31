@@ -18,7 +18,7 @@ also saved and restored.
 
 ### How to use
 
-Press the "Open Browsers" button or `Q` by default (this is rebindable) to open the quicksave browser. This
+Press the "Open Quicksave Browser" button or `Q` by default (this is rebindable) to open the quicksave browser. This
 window is where you view your quicksaves, create new ones and load them. You can also create folders to better organise
 your quicksaves.
 
@@ -39,22 +39,3 @@ can be easily reloaded. This behaviour can be disabled in settings.
 The replaying of inputs by CelesteTAS is, by default, set to max speed. Sometimes this can cause the inputs to desync
 and the saved state to not be restored correctly, so the QuickTools settings has a slider for how fast the quicksave
 loading speed (i.e. replay speed) should be.
-
-## Ghosts
-
-A **ghost** is a recording of your gameplay that you can play back in-game (via CelesteTAS) or race against. Similar
-to quicksaves, ghosts are saved to a file that you can keep for later use or share with others.
-
-### How to use
-
-Press the "Open Browsers" button or `Q` by default (this is rebindable) to open the ghost browser. This
-window is where you view your ghosts, create new ones and race/spectate them. You can also create folders to better organise
-your ghosts.
-
-To create a new ghost, you first must load a quicksave - this sets a consistent start point for the ghost playback. Play the
-game until you're satisfied with the ghost recording. Then, open the browser to pause the game at that finish point.
-Right click the window to open the context menu, click "Save from last Load", and name the file.
-
-To race a ghost, you can right click and click "Race" or double click it. To spectate, right click and select "Spectate".
-
-Ghost `.ghost` files are stored in the Celeste game directory under the `Ghosts` folder.

@@ -1,4 +1,3 @@
-using Celeste.Mod.QuickTools.Ghost;
 using Celeste.Mod.QuickTools.Interop;
 using Celeste.Mod.QuickTools.Playback;
 using Celeste.Mod.QuickTools.Quicksave;
@@ -28,38 +27,16 @@ internal static class GameplayInputRecorder {
             return;
         }
 
-        bool trackQuicksave = QuicksaveTracker.IsTracking;
-        bool trackGhost = GhostRecordingSession.IsRecordingInputs;
-        if (!trackQuicksave && !trackGhost) {
-            return;
-        }
-
-        if (!ShouldRecordFrame(level)) {
+        if (!QuicksaveTracker.IsTracking || !ShouldRecordFrame(level)) {
             return;
         }
 
         Player? player = level.Tracker.GetEntity<Player>();
-        if (trackQuicksave && player is { Dead: true }) {
-            trackQuicksave = false;
-            if (!trackGhost) {
-                return;
-            }
+        if (player is { Dead: true }) {
+            return;
         }
 
-        InputLineBuffer? quicksaveBuffer = trackQuicksave ? QuicksaveTracker.InputBuffer : null;
-        InputLineBuffer? ghostBuffer = trackGhost ? GhostRecordingSession.InputBuffer : null;
-        if (quicksaveBuffer == null) {
-            mapper.Sample(level, player, ghostBuffer!);
-        } else if (ghostBuffer == null) {
-            mapper.Sample(level, player, quicksaveBuffer);
-        } else {
-            // One Sample per frame — TwoSlotEncoder state must not advance twice (breaks J/K, X/C, etc.).
-            mapper.Sample(level, player, quicksaveBuffer, ghostBuffer);
-        }
-
-        if (trackGhost) {
-            GhostRecordingSession.CaptureFrame(player);
-        }
+        mapper.Sample(level, player, QuicksaveTracker.InputBuffer);
     }
 
     private static bool ShouldRecordFrame(Level level) =>

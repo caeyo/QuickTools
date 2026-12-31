@@ -1,5 +1,5 @@
 modoptions_quicktools_title= Quick Tools
-modoptions_quicktools_openbrowser= Open Quicksave and Ghost Browsers
+modoptions_quicktools_openbrowser= Open Quicksave Browser
 modoptions_quicktools_playbackspeed= Load Speed
 modoptions_quicktools_playbackspeed_speed1= 1
 modoptions_quicktools_playbackspeed_speed2= 2
@@ -19,6 +19,4 @@ modoptions_quicktools_playbackspeed_speed300= 300
 modoptions_quicktools_playbackspeed_speed350= 350
 modoptions_quicktools_playbackspeed_max= Max
 modoptions_quicktools_savestateonquicksaveload= SpeedrunTool Save State on Quicksave Load
-modoptions_quicktools_addtimertorace= Use SpeedrunTool Flag + Timer on Ghost Race
-modoptions_quicktools_resyncghostonroomtransition= Resync Ghost on Room Transition
 modoptions_quicktools_browseruiscale= Browser UI Scale

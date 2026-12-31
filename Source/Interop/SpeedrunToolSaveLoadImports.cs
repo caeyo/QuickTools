@@ -75,14 +75,8 @@ public static class SpeedrunToolSaveLoadImports {
             return;
         }
 
-        InputTimelineRestorer.Restore(
-            timeline,
-            InputTimelineRestorer.GhostRestoreMode.MatchRecordingStartOrRaceAnchor
-        );
-
-        if (SpeedrunToolRaceTimer.IsActive) {
-            SpeedrunToolRaceTimer.RefreshAfterLoad();
-        }
+        QuicksaveTracker.SeedFrom(timeline);
+        GameplayInputRecorder.ResetMapper();
 
         Logger.Info(
             QuicksaveConstants.LogTag,
