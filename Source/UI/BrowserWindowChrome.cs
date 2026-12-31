@@ -1,5 +1,6 @@
 using Celeste.Mod.QuickTools.Hooks;
 using Celeste.Mod.QuickTools.Module;
+using Celeste.Mod.QuickTools.Quicksave;
 using Celeste.Mod.QuickTools.Recording;
 using ImGuiNET;
 using Monocle;
@@ -7,7 +8,6 @@ using Monocle;
 namespace Celeste.Mod.QuickTools.UI;
 
 internal sealed class BrowserWindowChrome(
-    BrowserProfile profile,
     BrowserState state,
     BrowserView view,
     BrowserModals modals
@@ -38,7 +38,7 @@ internal sealed class BrowserWindowChrome(
         );
         forceWindowSize = false;
 
-        if (!ImGui.Begin(profile.WindowId, ImGuiWindowFlags.NoDocking)) {
+        if (!ImGui.Begin("Quicksave Browser", ImGuiWindowFlags.NoDocking)) {
             ImGui.End();
             modals.Render();
             view.FlushPendingActivate();
@@ -59,9 +59,9 @@ internal sealed class BrowserWindowChrome(
     }
 
     public void Open() {
-        BrowserNavigation.EnsureRootExists(profile);
+        Directory.CreateDirectory(QuicksaveStore.RootPath);
 
-        state.NavigateTo(state.DirectoryRecall.ResolveOpenDirectory(BrowserNavigation.RootPath(profile)));
+        state.NavigateTo(state.DirectoryRecall.ResolveOpenDirectory(QuicksaveStore.RootPath));
         state.ResetTransient();
         view.ResetTransient();
         modals.ResetTransient();

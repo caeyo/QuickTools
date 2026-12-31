@@ -1,5 +1,4 @@
 using Celeste.Mod.QuickTools.Playback;
-using Celeste.Mod.QuickTools.Quicksave.Storage;
 using Monocle;
 
 namespace Celeste.Mod.QuickTools.Quicksave;
@@ -8,7 +7,7 @@ internal static class QuicksaveService {
     public static QuicksaveData? Current => QuicksaveTracker.Current;
     public static bool IsTracking => QuicksaveTracker.IsTracking;
 
-    public static void SaveQuicksave(string? fileName = null, string? subdirectory = null) {
+    public static void SaveQuicksave(string fileName, string directory) {
         QuicksaveData data = QuicksaveTracker.Current
             ?? throw new InvalidOperationException("No quicksave tracking session is active.");
 
@@ -20,31 +19,22 @@ internal static class QuicksaveService {
             throw new InvalidOperationException("No SaveData is loaded.");
         }
 
-        string directory = QuicksavePath.ResolveSaveDirectory(subdirectory);
+        directory = QuicksaveStore.ResolveDirectory(directory);
         Directory.CreateDirectory(directory);
-
-        fileName ??= $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss}{QuicksaveConstants.Extension}";
-        if (!fileName.EndsWith(QuicksaveConstants.Extension, StringComparison.OrdinalIgnoreCase)) {
-            fileName += QuicksaveConstants.Extension;
-        }
 
         data.SaveUid = SaveSlotResolver.EnsureCurrentSaveUid();
         data.CreatedUtc = DateTime.UtcNow;
-        string path = Path.Combine(directory, fileName);
+        string path = Path.Combine(directory, QuicksaveStore.EnsureExtension(fileName));
         QuicksaveSerializer.Write(path, data);
         Logger.Info(QuicksaveConstants.LogTag, $"Saved quicksave to {path}");
     }
 
     public static void LoadQuicksave(string filePath) {
-        string fullPath = QuicksavePath.ResolveQuicksaveFilePath(filePath, mustExist: true);
+        string fullPath = QuicksaveStore.ResolveExistingFile(filePath);
         QuicksaveData data = QuicksaveSerializer.Read(fullPath);
 
         Session session = SessionLoadHelper.PrepareSession(data);
-        string tempTasPath = SessionLoadHelper.CreateTempTasPath(
-            QuicksavePath.TempDirectory,
-            QuicksaveConstants.TempTasPrefix
-        );
-        SessionLoadHelper.WriteTasFile(tempTasPath, data.Inputs);
+        string tempTasPath = SessionLoadHelper.WriteTempTasFile(data.Inputs);
 
         Engine.Scene = new LevelLoader(session);
         QuicksavePlayback.Start(tempTasPath, data);

@@ -1,15 +1,12 @@
 using Celeste.Mod.QuickTools.Quicksave;
-using Celeste.Mod.QuickTools.Quicksave.Storage;
 using ImGuiNET;
 
 namespace Celeste.Mod.QuickTools.UI;
 
 internal sealed class QuicksaveBrowserCommands(
-    BrowserProfile profile,
     BrowserState state,
-    Action closeBrowser,
-    Action<BrowserEntry> queueActivate
-) : IBrowserViewHost {
+    Action closeBrowser
+) {
     public void TryMoveFile(string sourcePath, string targetDirectory) {
         try {
             string sourceDirectory = Path.GetDirectoryName(Path.GetFullPath(sourcePath))!;
@@ -19,10 +16,7 @@ internal sealed class QuicksaveBrowserCommands(
                 return;
             }
 
-            QuicksaveRepository.MoveQuicksave(
-                sourcePath,
-                BrowserNavigation.GetRelativeSubdirectory(profile, target) ?? ""
-            );
+            QuicksaveStore.Move(sourcePath, target);
             state.RefreshEntries();
         } catch (IOException ex) {
             state.ShowConflict(ex.Message);
@@ -31,7 +25,7 @@ internal sealed class QuicksaveBrowserCommands(
         }
     }
 
-    public void ActivateEntry(BrowserEntry entry, BrowserFileActivation activation = BrowserFileActivation.Primary) {
+    public void ActivateEntry(BrowserEntry entry) {
         if (entry.Kind == BrowserEntryKind.Folder) {
             state.NavigateTo(entry.FullPath);
             return;
@@ -50,29 +44,20 @@ internal sealed class QuicksaveBrowserCommands(
         try {
             switch (state.EditMode) {
                 case InlineEditMode.Saving:
-                    QuicksaveService.SaveQuicksave(
-                        name,
-                        BrowserNavigation.GetRelativeSubdirectory(profile, state.CurrentDirectory)
-                    );
+                    QuicksaveService.SaveQuicksave(name, state.CurrentDirectory);
                     break;
 
-                case InlineEditMode.SavingTo when state.EditTargetPath != null:
-                    QuicksaveService.SaveQuicksave(
-                        name,
-                        BrowserNavigation.GetRelativeSubdirectory(profile, state.EditTargetPath)
-                    );
+                case InlineEditMode.SavingTo when state.EditTargetPath is { } savePath:
+                    QuicksaveService.SaveQuicksave(name, savePath);
                     break;
 
                 case InlineEditMode.RenamingFile or InlineEditMode.RenamingFolder
                     when state.EditTargetPath is { } renamePath:
-                    QuicksaveRepository.RenameQuicksave(renamePath, name);
+                    QuicksaveStore.Rename(renamePath, name);
                     break;
 
                 case InlineEditMode.CreatingFolder:
-                    QuicksaveRepository.CreateQuicksaveFolder(
-                        name,
-                        BrowserNavigation.GetRelativeSubdirectory(profile, state.CurrentDirectory)
-                    );
+                    QuicksaveStore.CreateFolder(state.CurrentDirectory, name);
                     break;
 
                 default:
@@ -95,7 +80,7 @@ internal sealed class QuicksaveBrowserCommands(
         }
 
         try {
-            QuicksaveRepository.DeleteQuicksave(state.PendingDeletePath);
+            QuicksaveStore.Delete(state.PendingDeletePath);
             state.CancelDelete();
             state.RefreshEntries();
         } catch (Exception ex) {
@@ -116,7 +101,7 @@ internal sealed class QuicksaveBrowserCommands(
 
     public void RenderFileContextMenu(BrowserEntry entry) {
         if (ImGui.MenuItem("Load")) {
-            queueActivate(entry);
+            state.RequestActivation(entry);
         }
 
         if (ImGui.MenuItem("Rename")) {

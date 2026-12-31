@@ -44,9 +44,8 @@ internal static class BrowserModalSupport {
 }
 
 internal sealed class BrowserModals(
-    BrowserProfile profile,
     BrowserState state,
-    IBrowserCommands commands
+    QuicksaveBrowserCommands commands
 ) {
     private bool deletePopupOpened;
     private bool conflictPopupOpened;
@@ -79,7 +78,7 @@ internal sealed class BrowserModals(
 
     private void RenderDeleteModal() {
         if (!BrowserModalSupport.TryBeginModal(
-                profile.DeleteModalId,
+                "Quicksave Confirm Delete",
                 state.ShowDeleteModal,
                 ref deletePopupOpened,
                 state.CancelDelete
@@ -107,7 +106,7 @@ internal sealed class BrowserModals(
 
     private void RenderConflictModal() {
         if (!BrowserModalSupport.TryBeginModal(
-                profile.ConflictModalId,
+                "Quicksave Conflict",
                 state.ShowConflictModal,
                 ref conflictPopupOpened,
                 state.ClearConflict

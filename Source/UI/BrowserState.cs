@@ -1,9 +1,9 @@
+using Celeste.Mod.QuickTools.Quicksave;
+
 namespace Celeste.Mod.QuickTools.UI;
 
-internal sealed class BrowserState(
-    BrowserProfile profile
-) {
-    public string CurrentDirectory { get; private set; } = BrowserNavigation.RootPath(profile);
+internal sealed class BrowserState {
+    public string CurrentDirectory { get; private set; } = QuicksaveStore.RootPath;
 
     internal readonly BrowserDirectoryRecall DirectoryRecall = new();
 
@@ -40,9 +40,11 @@ internal sealed class BrowserState(
 
     private PendingInlineEditRequest? PendingInlineEdit { get; set; }
 
+    private BrowserEntry? pendingActivation;
+
     public void RefreshEntries() {
         Entries.Clear();
-        Entries.AddRange(BrowserNavigation.ListDirectory(profile, CurrentDirectory));
+        Entries.AddRange(BrowserNavigation.ListDirectory(CurrentDirectory));
         RebuildEntryIds();
         ClampSelection();
     }
@@ -56,7 +58,7 @@ internal sealed class BrowserState(
     }
 
     public void NavigateUp() {
-        if (!BrowserNavigation.TryGetParentDirectory(profile, CurrentDirectory, out string parentPath)) {
+        if (!BrowserNavigation.TryGetParentDirectory(CurrentDirectory, out string parentPath)) {
             return;
         }
 
@@ -84,6 +86,15 @@ internal sealed class BrowserState(
         }
 
         SelectedIndex = NormalizeSelection(SelectedIndex + delta);
+    }
+
+    // Activating navigates or closes the browser, which would invalidate cached ids mid-render
+    public void RequestActivation(BrowserEntry entry) => pendingActivation = entry;
+
+    public BrowserEntry? TakePendingActivation() {
+        BrowserEntry? entry = pendingActivation;
+        pendingActivation = null;
+        return entry;
     }
 
     public void RequestInlineEdit(InlineEditMode mode, string defaultText, string? targetPath = null) {
@@ -140,7 +151,7 @@ internal sealed class BrowserState(
         CancelInlineEdit();
         CancelDelete();
         ClearConflict();
-        PendingInlineEdit = null;
+        pendingActivation = null;
         FocusWindow = false;
         FocusEditField = false;
     }
@@ -148,31 +159,23 @@ internal sealed class BrowserState(
     private void RebuildBreadcrumbs() {
         Breadcrumbs.Clear();
         BreadcrumbButtonIds.Clear();
-        Breadcrumbs.AddRange(BrowserNavigation.GetBreadcrumbs(profile, CurrentDirectory));
-        string crumbPrefix = profile.IdPrefix.Length == 0 ? "crumb" : $"{profile.IdPrefix}crumb";
+        Breadcrumbs.AddRange(BrowserNavigation.GetBreadcrumbs(CurrentDirectory));
         for (int i = 0; i < Breadcrumbs.Count; i++) {
-            BreadcrumbButtonIds.Add($"{Breadcrumbs[i].Label}##{crumbPrefix}{i}");
+            BreadcrumbButtonIds.Add($"{Breadcrumbs[i].Label}##crumb{i}");
         }
     }
 
     private void RebuildEntryIds() {
         EntrySelectableIds.Clear();
         EntryPopupIds.Clear();
-        string entryPrefix = profile.IdPrefix.Length == 0 ? "entry" : $"{profile.IdPrefix}entry";
-        string folderCtxPrefix = profile.IdPrefix.Length == 0 ? "folder_ctx" : $"{profile.IdPrefix}folder_ctx";
-        string fileCtxPrefix = profile.IdPrefix.Length == 0 ? "file_ctx" : $"{profile.IdPrefix}file_ctx";
 
         for (int i = 0; i < Entries.Count; i++) {
             BrowserEntry entry = Entries[i];
             string label = entry.Kind == BrowserEntryKind.Folder
                 ? $"{entry.Name}/"
                 : BrowserNavigation.GetDisplayName(entry);
-            EntrySelectableIds.Add($"{label}##{entryPrefix}{i}");
-            EntryPopupIds.Add(
-                entry.Kind == BrowserEntryKind.Folder
-                    ? $"{folderCtxPrefix}_{i}"
-                    : $"{fileCtxPrefix}_{i}"
-            );
+            EntrySelectableIds.Add($"{label}##entry{i}");
+            EntryPopupIds.Add(entry.Kind == BrowserEntryKind.Folder ? $"folder_ctx_{i}" : $"file_ctx_{i}");
         }
     }
 

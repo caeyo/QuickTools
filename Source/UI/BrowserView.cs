@@ -3,21 +3,18 @@ using ImGuiNET;
 namespace Celeste.Mod.QuickTools.UI;
 
 internal sealed class BrowserView(
-    BrowserProfile profile,
     BrowserState state,
-    IBrowserViewHost host
+    QuicksaveBrowserCommands commands
 ) {
+    private const string DragPayloadType = "QS_FILE";
+
     private string? dragSourcePath;
-    private BrowserEntry? pendingActivate;
-    private BrowserFileActivation pendingActivation = BrowserFileActivation.Primary;
 
     private static float InlineEditAreaHeight =>
         ImGui.GetFrameHeightWithSpacing() + ImGui.GetStyle().ItemSpacing.Y;
 
     public void ResetTransient() {
         dragSourcePath = null;
-        pendingActivate = null;
-        pendingActivation = BrowserFileActivation.Primary;
     }
 
     public void RenderBreadcrumbs() {
@@ -42,7 +39,7 @@ internal sealed class BrowserView(
     public void RenderEntryList() {
         float listHeight = -(InlineEditAreaHeight + ImGui.GetStyle().ItemSpacing.Y);
 
-        if (!ImGui.BeginChild(profile.ListChildId, new System.Numerics.Vector2(0, listHeight))) {
+        if (!ImGui.BeginChild("QuicksaveEntryList", new System.Numerics.Vector2(0, listHeight))) {
             return;
         }
 
@@ -58,8 +55,7 @@ internal sealed class BrowserView(
                 state.SelectedIndex = i;
 
                 if (ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left)) {
-                    // Defer: activation may NavigateTo/Close and invalidate cached ids mid-loop.
-                    pendingActivate = entry;
+                    state.RequestActivation(entry);
                 }
             }
 
@@ -92,7 +88,7 @@ internal sealed class BrowserView(
 
     public void RenderInlineEditArea() {
         ImGui.BeginChild(
-            profile.InlineEditChildId,
+            "QuicksaveInlineEdit",
             new System.Numerics.Vector2(0, InlineEditAreaHeight),
             ImGuiChildFlags.None,
             ImGuiWindowFlags.NoScrollbar
@@ -126,8 +122,8 @@ internal sealed class BrowserView(
         }
 
         ImGui.SetNextItemWidth(-1);
-        if (ImGui.InputText(profile.InlineEditFieldId, ref state.EditBuffer, 256, ImGuiInputTextFlags.EnterReturnsTrue)) {
-            host.ConfirmInlineEdit();
+        if (ImGui.InputText("##inline_edit", ref state.EditBuffer, 256, ImGuiInputTextFlags.EnterReturnsTrue)) {
+            commands.ConfirmInlineEdit();
         }
     }
 
@@ -140,29 +136,20 @@ internal sealed class BrowserView(
     }
 
     public void FlushPendingActivate() {
-        if (pendingActivate is not { } entry) {
-            return;
+        if (state.TakePendingActivation() is { } entry) {
+            commands.ActivateEntry(entry);
         }
-
-        pendingActivate = null;
-        host.ActivateEntry(entry, pendingActivation);
-        pendingActivation = BrowserFileActivation.Primary;
-    }
-
-    public void QueueActivate(BrowserEntry entry, BrowserFileActivation activation = BrowserFileActivation.Primary) {
-        pendingActivate = entry;
-        pendingActivation = activation;
     }
 
     private void RenderEmptySpaceContextMenu() {
         if (!ImGui.BeginPopupContextWindow(
-                profile.EmptyContextMenuId,
+                "empty_ctx",
                 ImGuiPopupFlags.NoOpenOverItems | ImGuiPopupFlags.MouseButtonRight
             )) {
             return;
         }
 
-        host.RenderEmptySpaceContextMenu();
+        commands.RenderEmptySpaceContextMenu();
         ImGui.EndPopup();
     }
 
@@ -172,9 +159,9 @@ internal sealed class BrowserView(
         }
 
         if (entry.Kind == BrowserEntryKind.File) {
-            host.RenderFileContextMenu(entry);
+            commands.RenderFileContextMenu(entry);
         } else {
-            host.RenderFolderContextMenu(entry);
+            commands.RenderFolderContextMenu(entry);
         }
 
         ImGui.EndPopup();
@@ -186,7 +173,7 @@ internal sealed class BrowserView(
         }
 
         dragSourcePath = entry.FullPath;
-        ImGui.SetDragDropPayload(profile.DragPayloadType, IntPtr.Zero, 0);
+        ImGui.SetDragDropPayload(DragPayloadType, IntPtr.Zero, 0);
         ImGui.TextUnformatted($"Move {BrowserNavigation.GetDisplayName(entry)}");
         ImGui.EndDragDropSource();
     }
@@ -196,10 +183,10 @@ internal sealed class BrowserView(
             return;
         }
 
-        ImGui.AcceptDragDropPayload(profile.DragPayloadType);
+        ImGui.AcceptDragDropPayload(DragPayloadType);
 
         if (dragSourcePath != null && ImGui.IsMouseReleased(ImGuiMouseButton.Left)) {
-            host.TryMoveFile(dragSourcePath, targetDirectory);
+            commands.TryMoveFile(dragSourcePath, targetDirectory);
             dragSourcePath = null;
         }
 

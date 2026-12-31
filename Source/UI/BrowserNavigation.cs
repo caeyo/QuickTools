@@ -1,13 +1,9 @@
+using Celeste.Mod.QuickTools.Quicksave;
+
 namespace Celeste.Mod.QuickTools.UI;
 
 internal static class BrowserNavigation {
-    public static string RootPath(BrowserProfile profile) => profile.Path.RootFullPath;
-
-    public static void EnsureRootExists(BrowserProfile profile) {
-        Directory.CreateDirectory(profile.Path.Root);
-    }
-
-    public static List<BrowserEntry> ListDirectory(BrowserProfile profile, string absolutePath) {
+    public static List<BrowserEntry> ListDirectory(string absolutePath) {
         absolutePath = Path.GetFullPath(absolutePath);
 
         List<BrowserEntry> entries = [];
@@ -21,7 +17,7 @@ internal static class BrowserNavigation {
             entries.Add(new BrowserEntry(name, directory, BrowserEntryKind.Folder));
         }
 
-        foreach (string file in Directory.GetFiles(absolutePath, $"*{profile.Store.Extension}")) {
+        foreach (string file in Directory.GetFiles(absolutePath, $"*{QuicksaveConstants.Extension}")) {
             string name = Path.GetFileName(file);
             entries.Add(new BrowserEntry(name, file, BrowserEntryKind.File));
         }
@@ -36,13 +32,13 @@ internal static class BrowserNavigation {
         return entries;
     }
 
-    public static List<BrowserBreadcrumb> GetBreadcrumbs(BrowserProfile profile, string currentPath) {
+    public static List<BrowserBreadcrumb> GetBreadcrumbs(string currentPath) {
         currentPath = Path.GetFullPath(currentPath);
-        string root = RootPath(profile);
+        string root = QuicksaveStore.RootPath;
 
-        List<BrowserBreadcrumb> breadcrumbs = [new(profile.RootLabel, root)];
+        List<BrowserBreadcrumb> breadcrumbs = [new(QuicksaveConstants.RootFolderName, root)];
 
-        if (currentPath.Equals(root, StringComparison.OrdinalIgnoreCase)) {
+        if (QuicksaveStore.IsRoot(currentPath)) {
             return breadcrumbs;
         }
 
@@ -61,26 +57,16 @@ internal static class BrowserNavigation {
         return breadcrumbs;
     }
 
-    public static bool TryGetParentDirectory(BrowserProfile profile, string currentPath, out string parentPath) {
+    public static bool TryGetParentDirectory(string currentPath, out string parentPath) {
         currentPath = Path.GetFullPath(currentPath);
-        string root = RootPath(profile);
 
-        if (currentPath.Equals(root, StringComparison.OrdinalIgnoreCase)) {
-            parentPath = root;
+        if (QuicksaveStore.IsRoot(currentPath)) {
+            parentPath = QuicksaveStore.RootPath;
             return false;
         }
 
         parentPath = Path.GetFullPath(Path.Combine(currentPath, ".."));
         return true;
-    }
-
-    public static bool IsRootDirectory(BrowserProfile profile, string currentPath) =>
-        Path.GetFullPath(currentPath).Equals(RootPath(profile), StringComparison.OrdinalIgnoreCase);
-
-    public static string? GetRelativeSubdirectory(BrowserProfile profile, string absolutePath) {
-        return profile.Path.TryGetRelativeSubdirectory(absolutePath, out string? subdirectory)
-            ? subdirectory
-            : null;
     }
 
     public static string DefaultSaveName() => DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");

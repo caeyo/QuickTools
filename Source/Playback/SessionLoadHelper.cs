@@ -32,17 +32,18 @@ internal static class SessionLoadHelper {
         return data.Start.BuildSession();
     }
 
-    public static string CreateTempTasPath(string tempDirectory, string tempPrefix) {
-        Directory.CreateDirectory(tempDirectory);
-        return Path.Combine(tempDirectory, $"{tempPrefix}{Guid.NewGuid():N}.tas");
-    }
-
     private static string GetPlaybackBreakpointLine() {
         PlaybackSpeed speed = QuickToolsModule.Settings.PlaybackSpeed;
         return speed == PlaybackSpeed.Max ? "***" : $"***{(int) speed}";
     }
 
-    public static void WriteTasFile(string path, IReadOnlyList<string> inputs) {
+    public static string WriteTempTasFile(IReadOnlyList<string> inputs) {
+        Directory.CreateDirectory(QuicksaveStore.TempDirectory);
+        string path = Path.Combine(
+            QuicksaveStore.TempDirectory,
+            $"{QuicksaveConstants.TempTasPrefix}{Guid.NewGuid():N}.tas"
+        );
+
         using StreamWriter writer = new(path, false, TasFileEncoding);
 
         foreach (string line in inputs) {
@@ -53,5 +54,6 @@ internal static class SessionLoadHelper {
 
         // Neutral frame after the breakpoint, where playback pauses and the load freeze takes over
         TasLineFormatter.WriteFileLine(writer, "1");
+        return path;
     }
 }

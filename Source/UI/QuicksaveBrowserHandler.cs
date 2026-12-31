@@ -9,24 +9,17 @@ internal sealed class QuicksaveBrowserHandler : ImGuiHandler {
 
     internal static void ClearInstance() => Instance = null;
 
-    private readonly BrowserProfile profile = BrowserProfile.Quicksave;
     private readonly BrowserWindowChrome chrome;
 
     public QuicksaveBrowserHandler() {
         Instance = this;
         Visible = false;
 
-        BrowserState state = new(profile);
-        BrowserView view = null!;
-        QuicksaveBrowserCommands commands = new(
-            profile,
-            state,
-            Close,
-            entry => view.QueueActivate(entry)
-        );
-        view = new BrowserView(profile, state, commands);
-        BrowserModals modals = new(profile, state, commands);
-        chrome = new BrowserWindowChrome(profile, state, view, modals);
+        BrowserState state = new();
+        QuicksaveBrowserCommands commands = new(state, Close);
+        BrowserView view = new(state, commands);
+        BrowserModals modals = new(state, commands);
+        chrome = new BrowserWindowChrome(state, view, modals);
     }
 
     public override void Update(GameTime gameTime) {

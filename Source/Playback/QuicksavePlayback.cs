@@ -1,7 +1,6 @@
 using Celeste.Mod.QuickTools.Interop;
 using Celeste.Mod.QuickTools.Module;
 using Celeste.Mod.QuickTools.Quicksave;
-using Celeste.Mod.QuickTools.Quicksave.Storage;
 using Celeste.Mod.QuickTools.Recording;
 using TAS;
 
@@ -10,19 +9,20 @@ namespace Celeste.Mod.QuickTools.Playback;
 internal static class QuicksavePlayback {
     private static bool watching;
     private static bool playbackStarted;
-    private static readonly TasPlaybackFileState FileState = new();
+    private static string? tempTasPath;
+    private static string? previousFilePath;
+    private static bool filePathOverridden;
     private static QuicksaveData? loadedQuicksave;
 
-    public static bool IsWatching => watching;
-
     public static void Reset() {
-        TasFilePlayback.Cleanup(FileState, QuicksavePath.IsTempPlaybackPath, QuicksaveConstants.LogTag);
+        CleanUpTasFile();
         watching = false;
         playbackStarted = false;
         loadedQuicksave = null;
     }
 
-    public static void Start(string tasFilePath, QuicksaveData loaded) {
+    // Takes ownership of the temp TAS file and deletes it once playback ends
+    public static void Start(string tempTasFilePath, QuicksaveData loaded) {
         Reset();
 
         loadedQuicksave = loaded.Clone();
@@ -31,7 +31,20 @@ internal static class QuicksavePlayback {
 
         QuicksaveLoadFreeze.Cancel();
 
-        TasFilePlayback.ScheduleStart(FileState, tasFilePath);
+        tempTasPath = tempTasFilePath;
+        Manager.AddMainThreadAction(() => {
+            if (Manager.Running) {
+                Manager.DisableRun();
+            }
+
+            if (!filePathOverridden) {
+                previousFilePath = Manager.Controller.FilePath;
+                filePathOverridden = true;
+            }
+
+            Manager.NextState = Manager.State.Running;
+            Manager.Controller.FilePath = tempTasFilePath;
+        });
     }
 
     public static void OnEngineUpdate() {
@@ -64,7 +77,7 @@ internal static class QuicksavePlayback {
             Manager.DisableRun();
         }
 
-        TasFilePlayback.Cleanup(FileState, QuicksavePath.IsTempPlaybackPath, QuicksaveConstants.LogTag);
+        CleanUpTasFile();
         SeedTracker();
 
         if (ShouldSavestateOnLoad() && SpeedrunToolBridge.TrySaveState()) {
@@ -74,6 +87,45 @@ internal static class QuicksavePlayback {
 
         QuicksaveLoadFreeze.Begin();
         Logger.Info(QuicksaveConstants.LogTag, "Quicksave playback finished; CelesteTAS stopped.");
+    }
+
+    private static void CleanUpTasFile() {
+        RestoreTasFilePath();
+        DeleteTempTasFile();
+    }
+
+    private static void RestoreTasFilePath() {
+        if (!filePathOverridden) {
+            return;
+        }
+
+        string? previous = previousFilePath;
+        previousFilePath = null;
+        filePathOverridden = false;
+
+        if (previous == null) {
+            return;
+        }
+
+        if (Manager.Running) {
+            Manager.DisableRun();
+        }
+
+        Manager.Controller.FilePath = previous;
+    }
+
+    private static void DeleteTempTasFile() {
+        string? path = tempTasPath;
+        tempTasPath = null;
+        if (path == null) {
+            return;
+        }
+
+        try {
+            File.Delete(path);
+        } catch (Exception e) {
+            Logger.Warn(QuicksaveConstants.LogTag, $"Failed to delete temp TAS file '{path}': {e.Message}");
+        }
     }
 
     private static void SeedTracker() {
