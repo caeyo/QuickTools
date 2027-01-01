@@ -14,16 +14,16 @@ internal sealed class BrowserModals(
 
     public void Render() {
         RenderConfirmModal(
-            "Quicksave Confirm Delete",
-            $"Delete \"{state.PendingDeleteLabel}\"?",
+            Dialog.Clean("quicktools_browser_confirmdelete_title"),
+            Dialog.Clean("quicktools_browser_confirmdelete").Replace("((name))", state.PendingDeleteLabel),
             state.ShowDeleteModal,
             ref deletePopupOpened,
             commands.ConfirmDelete,
             state.CancelDelete
         );
         RenderConfirmModal(
-            "Quicksave Confirm Overwrite",
-            "A quicksave with that name already exists.\nAre you sure you want to overwrite it?",
+            Dialog.Clean("quicktools_browser_confirmoverwrite_title"),
+            Dialog.Clean("quicktools_browser_confirmoverwrite"),
             state.ShowOverwriteModal,
             ref overwritePopupOpened,
             commands.ConfirmOverwrite,
@@ -75,14 +75,14 @@ internal sealed class BrowserModals(
         ImGui.TextUnformatted(message);
         ImGui.Separator();
 
-        if (ImGui.Button("Yes", new System.Numerics.Vector2(ButtonWidth, 0))) {
+        if (ImGui.Button(Dialog.Clean("quicktools_browser_yes"), new System.Numerics.Vector2(ButtonWidth, 0))) {
             onConfirm();
             ImGui.CloseCurrentPopup();
         }
 
         ImGui.SameLine();
 
-        if (ImGui.Button("No", new System.Numerics.Vector2(ButtonWidth, 0))) {
+        if (ImGui.Button(Dialog.Clean("quicktools_browser_no"), new System.Numerics.Vector2(ButtonWidth, 0))) {
             onCancel();
             ImGui.CloseCurrentPopup();
         }
@@ -92,7 +92,7 @@ internal sealed class BrowserModals(
 
     private void RenderErrorModal() {
         if (!TryBeginModal(
-                "Quicksave Error",
+                Dialog.Clean("quicktools_browser_error_title"),
                 state.ShowErrorModal,
                 ref errorPopupOpened,
                 state.ClearError
@@ -103,7 +103,7 @@ internal sealed class BrowserModals(
         ImGui.TextUnformatted(state.ErrorMessage ?? "");
         ImGui.Separator();
 
-        if (ImGui.Button("OK", new System.Numerics.Vector2(ButtonWidth, 0))) {
+        if (ImGui.Button(Dialog.Clean("quicktools_browser_ok"), new System.Numerics.Vector2(ButtonWidth, 0))) {
             state.ClearError();
             ImGui.CloseCurrentPopup();
         }

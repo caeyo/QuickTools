@@ -40,9 +40,7 @@ public class QuickToolsModule : EverestModule {
         SpeedrunToolSaveLoadImports.Apply();
 
         browserHandler = new BrowserHandler();
-        if (!ImGuiManager.Handlers.OfType<BrowserHandler>().Any()) {
-            ImGuiManager.Handlers.Add(browserHandler);
-        }
+        ImGuiManager.Handlers.Add(browserHandler);
     }
 
     public override void Unload() {

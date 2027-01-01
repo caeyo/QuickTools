@@ -41,18 +41,19 @@ internal static class QuicksavePlayback {
 
         tempTasPath = tasFilePath;
         Manager.AddMainThreadAction(() => {
-            if (Manager.Running) {
-                Manager.DisableRun();
+            if (tempTasPath != tasFilePath) {
+                return;
             }
+
+            Manager.DisableRun();
 
             if (!filePathOverridden) {
                 previousFilePath = Manager.Controller.FilePath;
                 filePathOverridden = true;
             }
 
-            // Must come before FilePath: RefreshInputs clears parsed inputs when NextState is Disabled
-            Manager.NextState = Manager.State.Running;
             Manager.Controller.FilePath = tasFilePath;
+            Manager.EnableRunLater();
         });
     }
 
@@ -71,8 +72,12 @@ internal static class QuicksavePlayback {
             return;
         }
 
-        // EnableRun happens on a later Manager.Update after we set NextState
         if (!playbackStarted) {
+            if (Manager.NextState == Manager.State.Disabled) {
+                Logger.Warn(QuicksaveConstants.LogTag, "Quicksave playback did not start.");
+                Reset();
+            }
+
             return;
         }
 

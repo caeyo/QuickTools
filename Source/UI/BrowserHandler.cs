@@ -73,7 +73,7 @@ internal sealed class BrowserHandler : ImGuiHandler {
         );
         forceWindowSize = false;
 
-        if (!ImGui.Begin("Quicksave Browser", ImGuiWindowFlags.NoDocking)) {
+        if (!ImGui.Begin(Dialog.Clean("quicktools_browser_title"), ImGuiWindowFlags.NoDocking)) {
             ImGui.End();
             modals.Render();
             view.FlushPendingActivation();

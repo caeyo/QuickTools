@@ -48,7 +48,7 @@ internal sealed class BrowserView(
         }
 
         if (state.Entries.Count == 0) {
-            ImGui.TextUnformatted("(empty)");
+            ImGui.TextUnformatted(Dialog.Clean("quicktools_browser_empty"));
         }
 
         for (int i = 0; i < state.Entries.Count; i++) {
@@ -107,12 +107,12 @@ internal sealed class BrowserView(
 
     private void RenderInlineEditFields() {
         string prompt = state.EditMode switch {
-            InlineEditMode.Saving => "Save as:",
-            InlineEditMode.SavingTo => "Save to folder as:",
-            InlineEditMode.RenamingFile => "Rename file:",
-            InlineEditMode.RenamingFolder => "Rename folder:",
-            InlineEditMode.CreatingFolder => "New folder:",
-            _ => "Name:",
+            InlineEditMode.Saving => Dialog.Clean("quicktools_browser_prompt_save"),
+            InlineEditMode.SavingTo => Dialog.Clean("quicktools_browser_prompt_saveto"),
+            InlineEditMode.RenamingFile => Dialog.Clean("quicktools_browser_prompt_renamefile"),
+            InlineEditMode.RenamingFolder => Dialog.Clean("quicktools_browser_prompt_renamefolder"),
+            InlineEditMode.CreatingFolder => Dialog.Clean("quicktools_browser_prompt_newfolder"),
+            _ => Dialog.Clean("quicktools_browser_prompt_name"),
         };
 
         ImGui.AlignTextToFramePadding();
@@ -156,12 +156,12 @@ internal sealed class BrowserView(
             return;
         }
 
-        if (QuicksaveService.CanSave && ImGui.MenuItem("Save")) {
+        if (QuicksaveService.CanSave && ImGui.MenuItem(Dialog.Clean("quicktools_browser_save"))) {
             state.RequestInlineEdit(InlineEditMode.Saving, BrowserNavigation.DefaultSaveName());
         }
 
-        if (ImGui.MenuItem("New Folder")) {
-            state.RequestInlineEdit(InlineEditMode.CreatingFolder, "New Folder");
+        if (ImGui.MenuItem(Dialog.Clean("quicktools_browser_newfolder"))) {
+            state.RequestInlineEdit(InlineEditMode.CreatingFolder, Dialog.Clean("quicktools_browser_newfolder"));
         }
 
         ImGui.EndPopup();
@@ -182,11 +182,11 @@ internal sealed class BrowserView(
     }
 
     private void RenderFileMenuItems(BrowserEntry entry) {
-        if (ImGui.MenuItem("Load")) {
+        if (ImGui.MenuItem(Dialog.Clean("quicktools_browser_load"))) {
             pendingActivation = entry;
         }
 
-        if (ImGui.MenuItem("Rename")) {
+        if (ImGui.MenuItem(Dialog.Clean("quicktools_browser_rename"))) {
             state.RequestInlineEdit(
                 InlineEditMode.RenamingFile,
                 BrowserNavigation.GetDisplayName(entry),
@@ -194,13 +194,13 @@ internal sealed class BrowserView(
             );
         }
 
-        if (ImGui.MenuItem("Delete")) {
+        if (ImGui.MenuItem(Dialog.Clean("quicktools_browser_delete"))) {
             state.BeginDelete(entry.FullPath, BrowserNavigation.GetDisplayName(entry));
         }
     }
 
     private void RenderFolderMenuItems(BrowserEntry entry) {
-        if (QuicksaveService.CanSave && ImGui.MenuItem("Save To")) {
+        if (QuicksaveService.CanSave && ImGui.MenuItem(Dialog.Clean("quicktools_browser_saveto"))) {
             state.RequestInlineEdit(
                 InlineEditMode.SavingTo,
                 BrowserNavigation.DefaultSaveName(),
@@ -208,7 +208,7 @@ internal sealed class BrowserView(
             );
         }
 
-        if (ImGui.MenuItem("Rename")) {
+        if (ImGui.MenuItem(Dialog.Clean("quicktools_browser_rename"))) {
             state.RequestInlineEdit(
                 InlineEditMode.RenamingFolder,
                 BrowserNavigation.GetDisplayName(entry),
@@ -216,7 +216,7 @@ internal sealed class BrowserView(
             );
         }
 
-        if (ImGui.MenuItem("Delete")) {
+        if (ImGui.MenuItem(Dialog.Clean("quicktools_browser_delete"))) {
             state.BeginDelete(entry.FullPath, BrowserNavigation.GetDisplayName(entry));
         }
     }
@@ -228,7 +228,9 @@ internal sealed class BrowserView(
 
         dragSourcePath = entry.FullPath;
         ImGui.SetDragDropPayload(DragPayloadType, IntPtr.Zero, 0);
-        ImGui.TextUnformatted($"Move {BrowserNavigation.GetDisplayName(entry)}");
+        ImGui.TextUnformatted(
+            Dialog.Clean("quicktools_browser_move").Replace("((name))", BrowserNavigation.GetDisplayName(entry))
+        );
         ImGui.EndDragDropSource();
     }
 

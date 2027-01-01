@@ -32,7 +32,7 @@ internal static class QuicksaveStore {
     private static string ResolveNewFolder(string parentDirectory, string name) {
         ValidateName(name);
         if (name.StartsWith('.')) {
-            throw new ArgumentException("Folder name must not start with '.'.");
+            throw new ArgumentException(Dialog.Clean("quicktools_browser_error_leadingdot"));
         }
 
         string fullPath = Path.Combine(ResolveDirectory(parentDirectory), name);
@@ -130,25 +130,25 @@ internal static class QuicksaveStore {
 
     private static void ValidateName(string name) {
         if (string.IsNullOrWhiteSpace(name)) {
-            throw new ArgumentException("Name must not be empty.");
+            throw new ArgumentException(Dialog.Clean("quicktools_browser_error_emptyname"));
         }
 
         if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) {
-            throw new ArgumentException("Name contains invalid characters.");
+            throw new ArgumentException(Dialog.Clean("quicktools_browser_error_invalidcharacters"));
         }
 
         if (name.Contains(Path.DirectorySeparatorChar) || name.Contains(Path.AltDirectorySeparatorChar)) {
-            throw new ArgumentException("Name must not contain path separators.");
+            throw new ArgumentException(Dialog.Clean("quicktools_browser_error_separators"));
         }
 
         if (name is "." or "..") {
-            throw new ArgumentException("Name must not be '.' or '..'.");
+            throw new ArgumentException(Dialog.Clean("quicktools_browser_error_dots"));
         }
     }
 
     private static void ThrowIfFolderExists(string path) {
         if (Directory.Exists(path)) {
-            throw new IOException($"A quicksave folder already exists at '{path}'.");
+            throw new IOException(Dialog.Clean("quicktools_browser_error_folderexists").Replace("((path))", path));
         }
     }
 }
