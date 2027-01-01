@@ -1,3 +1,4 @@
+using Celeste.Mod.QuickTools.Playback;
 using Celeste.Mod.QuickTools.Quicksave;
 
 namespace Celeste.Mod.QuickTools.Hooks;
@@ -16,6 +17,7 @@ internal static class LevelLoadHooks {
             return;
         }
 
+        QuicksaveLoadFreeze.Cancel();
         QuicksaveTracker.Reset(level.Session);
     }
 }

@@ -21,10 +21,15 @@ internal static class QuicksaveLoadFreeze {
         Input.MenuCancel,
     ];
 
+    private static float timeActive;
+    private static float rawTimeActive;
+
     public static bool IsWaiting { get; private set; }
 
     public static void Begin() {
         IsWaiting = true;
+        timeActive = Engine.Scene.TimeActive;
+        rawTimeActive = Engine.Scene.RawTimeActive;
         Logger.Info(QuicksaveConstants.LogTag, "Waiting for input after quicksave playback.");
     }
 
@@ -52,6 +57,8 @@ internal static class QuicksaveLoadFreeze {
         foreach (VirtualInput t in UnfreezeInputs) {
             if (IsActive(t)) {
                 Cancel();
+                Engine.Scene.TimeActive = timeActive;
+                Engine.Scene.RawTimeActive = rawTimeActive;
                 Logger.Info(QuicksaveConstants.LogTag, "Resumed after input.");
                 return;
             }
