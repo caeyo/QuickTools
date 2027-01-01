@@ -27,7 +27,8 @@ internal class TasActionsMapper {
             actions += grab.Update(RawPressed(Input.Grab), Input.GrabCheck);
         }
 
-        if (Input.Pause.Pressed || Input.Pause.Check) {
+        if (Input.Pause.Pressed || Input.Pause.Check || Input.ESC.Pressed
+            || (level.Paused && Input.MenuCancel.Pressed)) {
             actions += ",S";
         }
 
