@@ -7,9 +7,6 @@ internal sealed class QuicksaveStartPoint {
 
     [JsonPropertyName("areaMode")]
     public string SideMode { get; init; } = "Normal";
-    public string? Level { get; init; }
-    public int? RespawnX { get; init; }
-    public int? RespawnY { get; init; }
 
     [JsonConverter(typeof(JsonStringEnumConverter<Player.IntroTypes>))]
     public Player.IntroTypes? Intro { get; init; }
@@ -23,9 +20,6 @@ internal sealed class QuicksaveStartPoint {
             AreaMode.CSide => "CSide",
             _ => "Normal",
         },
-        Level = level.Session.Level,
-        RespawnX = (int?) level.Session.RespawnPoint?.X,
-        RespawnY = (int?) level.Session.RespawnPoint?.Y,
         Intro = intro,
         TimeActive = level.TimeActive,
         RawTimeActive = level.RawTimeActive,

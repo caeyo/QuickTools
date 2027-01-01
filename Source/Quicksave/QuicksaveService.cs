@@ -45,7 +45,7 @@ internal static class QuicksaveService {
     private static Session PrepareSession(QuicksaveData data, int saveSlot) {
         SaveSlotResolver.ActivateSaveSlot(saveSlot);
 
-        Session session = SessionSnapshot.RestoreSession(data.SessionXml, data.Start);
+        Session session = SessionSnapshot.RestoreSession(data.SessionXml);
         SessionSnapshot.RestoreModSessions(data.ModSessions);
         if (SaveData.Instance != null) {
             // Treat this load as the overworld stats baseline so return-to-map does not

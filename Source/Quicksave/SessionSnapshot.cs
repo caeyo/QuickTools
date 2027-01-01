@@ -1,6 +1,5 @@
 using System.Text;
 using System.Xml.Serialization;
-using Microsoft.Xna.Framework;
 
 namespace Celeste.Mod.QuickTools.Quicksave;
 
@@ -14,7 +13,7 @@ internal static class SessionSnapshot {
         return Encoding.UTF8.GetString(bytes);
     }
 
-    public static Session RestoreSession(string sessionXml, QuicksaveStartPoint start) {
+    public static Session RestoreSession(string sessionXml) {
         byte[] bytes = Encoding.UTF8.GetBytes(sessionXml);
         using MemoryStream stream = new(bytes);
 
@@ -25,8 +24,8 @@ internal static class SessionSnapshot {
             throw new InvalidDataException("Failed to deserialize quicksave session snapshot.", e);
         }
 
-        // Inputs were recorded from tracker start, not the player's current room
-        ApplyStartPoint(session, start);
+        session.FirstLevel = false;
+        session.StartedFromBeginning = false;
         session.JustStarted = false;
         session.InArea = true;
         return session;
@@ -111,28 +110,5 @@ internal static class SessionSnapshot {
         }
 
         return Encoding.UTF8.GetBytes(payload);
-    }
-
-    private static void ApplyStartPoint(Session session, QuicksaveStartPoint start) {
-        if (start is { RespawnX: { } x, RespawnY: { } y }) {
-            Vector2 respawn = new(x, y);
-            LevelData? levelData = session.MapData.GetAt(respawn);
-            if (levelData != null) {
-                session.Level = levelData.Name;
-            } else if (!string.IsNullOrWhiteSpace(start.Level)) {
-                session.Level = start.Level;
-            }
-
-            session.RespawnPoint = respawn;
-            session.FirstLevel = false;
-            session.StartedFromBeginning = false;
-            return;
-        }
-
-        if (!string.IsNullOrWhiteSpace(start.Level) && session.MapData.Get(start.Level) != null) {
-            session.Level = start.Level;
-            session.FirstLevel = session.LevelData == session.MapData.StartLevel();
-            session.StartedFromBeginning = session.FirstLevel;
-        }
     }
 }
