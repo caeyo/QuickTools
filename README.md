@@ -25,7 +25,7 @@ your quicksaves.
 To create a new quicksave, open the browser to pause the game at the moment you want to save. Right click the window to
 open the context menu, click "Save", and name the file.
 
-To load a quicksave, you can right click and click "Load", double click it, or hit Enter while it's selected.
+To load a quicksave, you can right click and click "Load", or double click it.
 
 Quicksave `.qs` files are stored in the Celeste game directory under the `Quicksaves` folder.
 
