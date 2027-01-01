@@ -18,11 +18,4 @@ internal static class TwoSlotEncoder {
 
         return TasPressSlot.None;
     }
-
-    internal static char CharFor(TasPressSlot slot, char slotAChar, char slotBChar) =>
-        slot switch {
-            TasPressSlot.A => slotAChar,
-            TasPressSlot.B => slotBChar,
-            _ => ' ',
-        };
 }

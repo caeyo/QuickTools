@@ -18,8 +18,6 @@ internal sealed class BrowserView(
     }
 
     public void RenderBreadcrumbs() {
-        state.EnsureBreadcrumbs();
-
         for (int i = 0; i < state.Breadcrumbs.Count; i++) {
             if (i > 0) {
                 ImGui.SameLine();

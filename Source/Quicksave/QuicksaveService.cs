@@ -4,9 +4,6 @@ using Monocle;
 namespace Celeste.Mod.QuickTools.Quicksave;
 
 internal static class QuicksaveService {
-    public static QuicksaveData? Current => QuicksaveTracker.Current;
-    public static bool IsTracking => QuicksaveTracker.IsTracking;
-
     public static void SaveQuicksave(string fileName, string directory) {
         QuicksaveData data = QuicksaveTracker.Current
             ?? throw new InvalidOperationException("No quicksave tracking session is active.");

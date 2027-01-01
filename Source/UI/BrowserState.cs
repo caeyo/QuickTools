@@ -57,37 +57,6 @@ internal sealed class BrowserState {
         CancelInlineEdit();
     }
 
-    public void NavigateUp() {
-        if (!BrowserNavigation.TryGetParentDirectory(CurrentDirectory, out string parentPath)) {
-            return;
-        }
-
-        NavigateTo(parentPath);
-    }
-
-    public void EnsureBreadcrumbs() {
-        if (Breadcrumbs.Count == 0) {
-            RebuildBreadcrumbs();
-        }
-    }
-
-    public BrowserEntry? SelectedEntry =>
-        SelectedIndex >= 0 && SelectedIndex < Entries.Count ? Entries[SelectedIndex] : null;
-
-    public void MoveSelection(int delta) {
-        if (Entries.Count == 0) {
-            SelectedIndex = -1;
-            return;
-        }
-
-        if (SelectedIndex < 0) {
-            SelectedIndex = 0;
-            return;
-        }
-
-        SelectedIndex = NormalizeSelection(SelectedIndex + delta);
-    }
-
     // Activating navigates or closes the browser, which would invalidate cached ids mid-render
     public void RequestActivation(BrowserEntry entry) => pendingActivation = entry;
 
@@ -180,9 +149,6 @@ internal sealed class BrowserState {
     }
 
     private void ClampSelection() {
-        SelectedIndex = NormalizeSelection(SelectedIndex);
+        SelectedIndex = Entries.Count == 0 ? -1 : Math.Clamp(SelectedIndex, 0, Entries.Count - 1);
     }
-
-    private int NormalizeSelection(int index) =>
-        Entries.Count == 0 ? -1 : Math.Clamp(index, 0, Entries.Count - 1);
 }

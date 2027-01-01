@@ -12,8 +12,6 @@ internal static class GameplayInputRecorder {
         mapper ??= new TasActionsMapper();
     }
 
-    internal static TasActionsMapper? GetMapper() => mapper;
-
     public static void ClearMapper() {
         mapper = null;
     }

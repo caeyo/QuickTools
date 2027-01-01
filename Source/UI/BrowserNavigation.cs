@@ -57,18 +57,6 @@ internal static class BrowserNavigation {
         return breadcrumbs;
     }
 
-    public static bool TryGetParentDirectory(string currentPath, out string parentPath) {
-        currentPath = Path.GetFullPath(currentPath);
-
-        if (QuicksaveStore.IsRoot(currentPath)) {
-            parentPath = QuicksaveStore.RootPath;
-            return false;
-        }
-
-        parentPath = Path.GetFullPath(Path.Combine(currentPath, ".."));
-        return true;
-    }
-
     public static string DefaultSaveName() => DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
 
     private static bool ShouldHideName(string name) => name.StartsWith('.');
@@ -80,6 +68,4 @@ internal static class BrowserNavigation {
 
         return Path.GetFileNameWithoutExtension(entry.Name);
     }
-
-    public static string RenameDefaultText(BrowserEntry entry) => GetDisplayName(entry);
 }

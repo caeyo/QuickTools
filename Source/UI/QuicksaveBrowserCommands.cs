@@ -90,7 +90,7 @@ internal sealed class QuicksaveBrowserCommands(
     }
 
     public void RenderEmptySpaceContextMenu() {
-        if (QuicksaveService.IsTracking && ImGui.MenuItem("Save")) {
+        if (QuicksaveTracker.IsTracking && ImGui.MenuItem("Save")) {
             state.RequestInlineEdit(InlineEditMode.Saving, BrowserNavigation.DefaultSaveName());
         }
 
@@ -107,7 +107,7 @@ internal sealed class QuicksaveBrowserCommands(
         if (ImGui.MenuItem("Rename")) {
             state.RequestInlineEdit(
                 InlineEditMode.RenamingFile,
-                BrowserNavigation.RenameDefaultText(entry),
+                BrowserNavigation.GetDisplayName(entry),
                 entry.FullPath
             );
         }
@@ -118,7 +118,7 @@ internal sealed class QuicksaveBrowserCommands(
     }
 
     public void RenderFolderContextMenu(BrowserEntry entry) {
-        if (QuicksaveService.IsTracking && ImGui.MenuItem("Save To")) {
+        if (QuicksaveTracker.IsTracking && ImGui.MenuItem("Save To")) {
             state.RequestInlineEdit(
                 InlineEditMode.SavingTo,
                 BrowserNavigation.DefaultSaveName(),
@@ -129,7 +129,7 @@ internal sealed class QuicksaveBrowserCommands(
         if (ImGui.MenuItem("Rename")) {
             state.RequestInlineEdit(
                 InlineEditMode.RenamingFolder,
-                BrowserNavigation.RenameDefaultText(entry),
+                BrowserNavigation.GetDisplayName(entry),
                 entry.FullPath
             );
         }
