@@ -24,18 +24,21 @@ internal static class QuicksaveStore {
         return fullPath;
     }
 
-    public static string ResolveNewFile(string directory, string name) {
-        ValidateName(name, nameof(name));
+    public static string ResolveNewFile(string directory, string name, bool overwrite) {
+        ValidateName(name);
 
         string fullPath = Path.Combine(ResolveDirectory(directory), EnsureExtension(name));
-        ThrowIfFileExists(fullPath);
+        if (!overwrite && File.Exists(fullPath)) {
+            throw new QuicksaveExistsException(fullPath);
+        }
+
         return fullPath;
     }
 
     private static string ResolveNewFolder(string parentDirectory, string name) {
-        ValidateName(name, nameof(name));
+        ValidateName(name);
         if (name.StartsWith('.')) {
-            throw new ArgumentException("Folder name must not start with '.'.", nameof(name));
+            throw new ArgumentException("Folder name must not start with '.'.");
         }
 
         string fullPath = Path.Combine(ResolveDirectory(parentDirectory), name);
@@ -43,22 +46,22 @@ internal static class QuicksaveStore {
         return fullPath;
     }
 
-    public static void Move(string sourcePath, string targetDirectory) {
+    public static void Move(string sourcePath, string targetDirectory, bool overwrite) {
         string source = ResolveExistingFile(sourcePath);
         string target = ResolveDirectory(targetDirectory);
         Directory.CreateDirectory(target);
 
-        string destination = Path.Combine(target, Path.GetFileName(source));
-        ThrowIfFileExists(destination);
-        File.Move(source, destination);
+        File.Move(source, ResolveNewFile(target, Path.GetFileName(source), overwrite), overwrite);
     }
 
-    public static void Rename(string path, string newName) {
+    public static void Rename(string path, string newName, bool overwrite) {
         string fullPath = ResolveInsideRoot(path, nameof(path));
         string parent = Path.GetDirectoryName(fullPath)!;
 
         if (File.Exists(fullPath)) {
-            File.Move(fullPath, ResolveNewFile(parent, newName));
+            bool sameFile = EnsureExtension(newName)
+                .Equals(Path.GetFileName(fullPath), StringComparison.OrdinalIgnoreCase);
+            File.Move(fullPath, ResolveNewFile(parent, newName, overwrite || sameFile), overwrite);
         } else if (Directory.Exists(fullPath)) {
             Directory.Move(fullPath, ResolveNewFolder(parent, newName));
         } else {
@@ -119,27 +122,21 @@ internal static class QuicksaveStore {
         }
     }
 
-    private static void ValidateName(string name, string paramName) {
+    private static void ValidateName(string name) {
         if (string.IsNullOrWhiteSpace(name)) {
-            throw new ArgumentException("Name must not be empty.", paramName);
+            throw new ArgumentException("Name must not be empty.");
         }
 
         if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) {
-            throw new ArgumentException("Name contains invalid characters.", paramName);
+            throw new ArgumentException("Name contains invalid characters.");
         }
 
         if (name.Contains(Path.DirectorySeparatorChar) || name.Contains(Path.AltDirectorySeparatorChar)) {
-            throw new ArgumentException("Name must not contain path separators.", paramName);
+            throw new ArgumentException("Name must not contain path separators.");
         }
 
         if (name is "." or "..") {
-            throw new ArgumentException("Name must not be '.' or '..'.", paramName);
-        }
-    }
-
-    private static void ThrowIfFileExists(string path) {
-        if (File.Exists(path)) {
-            throw new IOException($"A quicksave already exists at '{path}'.");
+            throw new ArgumentException("Name must not be '.' or '..'.");
         }
     }
 

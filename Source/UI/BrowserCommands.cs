@@ -6,7 +6,7 @@ internal sealed class BrowserCommands(
     BrowserState state,
     Action closeBrowser
 ) {
-    public void TryMoveFile(string sourcePath, string targetDirectory) {
+    public void TryMoveFile(string sourcePath, string targetDirectory, bool overwrite = false) {
         try {
             string sourceDirectory = Path.GetDirectoryName(Path.GetFullPath(sourcePath))!;
             string target = Path.GetFullPath(targetDirectory);
@@ -15,10 +15,12 @@ internal sealed class BrowserCommands(
                 return;
             }
 
-            QuicksaveStore.Move(sourcePath, target);
+            QuicksaveStore.Move(sourcePath, target, overwrite);
             state.RefreshEntries();
+        } catch (QuicksaveExistsException ex) {
+            state.BeginOverwrite(ex.Message, () => TryMoveFile(sourcePath, targetDirectory, overwrite: true));
         } catch (IOException ex) {
-            state.ShowConflict(ex.Message);
+            state.ShowError(ex.Message);
         } catch (Exception ex) {
             Logger.Warn(QuicksaveConstants.LogTag, $"Failed to move quicksave: {ex.Message}");
         }
@@ -34,7 +36,7 @@ internal sealed class BrowserCommands(
         QuicksaveService.LoadQuicksave(entry.FullPath);
     }
 
-    public void ConfirmInlineEdit() {
+    public void ConfirmInlineEdit(bool overwrite = false) {
         string name = state.EditBuffer.Trim();
         if (name.Length == 0) {
             return;
@@ -43,16 +45,16 @@ internal sealed class BrowserCommands(
         try {
             switch (state.EditMode) {
                 case InlineEditMode.Saving:
-                    QuicksaveService.SaveQuicksave(name, state.CurrentDirectory);
+                    QuicksaveService.SaveQuicksave(name, state.CurrentDirectory, overwrite);
                     break;
 
                 case InlineEditMode.SavingTo when state.EditTargetPath is { } savePath:
-                    QuicksaveService.SaveQuicksave(name, savePath);
+                    QuicksaveService.SaveQuicksave(name, savePath, overwrite);
                     break;
 
                 case InlineEditMode.RenamingFile or InlineEditMode.RenamingFolder
                     when state.EditTargetPath is { } renamePath:
-                    QuicksaveStore.Rename(renamePath, name);
+                    QuicksaveStore.Rename(renamePath, name, overwrite);
                     break;
 
                 case InlineEditMode.CreatingFolder:
@@ -65,11 +67,19 @@ internal sealed class BrowserCommands(
 
             state.CancelInlineEdit();
             state.RefreshEntries();
-        } catch (IOException ex) {
-            state.ShowConflict(ex.Message);
+        } catch (QuicksaveExistsException ex) {
+            state.BeginOverwrite(ex.Message, () => ConfirmInlineEdit(overwrite: true));
+        } catch (Exception ex) when (ex is IOException or ArgumentException) {
+            state.ShowError(ex.Message);
         } catch (Exception ex) {
             Logger.Warn(QuicksaveConstants.LogTag, $"Inline edit failed: {ex.Message}");
         }
+    }
+
+    public void ConfirmOverwrite() {
+        Action? overwrite = state.PendingOverwrite;
+        state.CancelOverwrite();
+        overwrite?.Invoke();
     }
 
     public void ConfirmDelete() {

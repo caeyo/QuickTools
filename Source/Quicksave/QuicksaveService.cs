@@ -4,7 +4,7 @@ using Monocle;
 namespace Celeste.Mod.QuickTools.Quicksave;
 
 internal static class QuicksaveService {
-    public static void SaveQuicksave(string fileName, string directory) {
+    public static void SaveQuicksave(string fileName, string directory, bool overwrite) {
         QuicksaveData data = QuicksaveTracker.Current
             ?? throw new InvalidOperationException("No quicksave tracking session is active.");
 
@@ -16,7 +16,7 @@ internal static class QuicksaveService {
             throw new InvalidOperationException("No SaveData is loaded.");
         }
 
-        string path = QuicksaveStore.ResolveNewFile(directory, fileName);
+        string path = QuicksaveStore.ResolveNewFile(directory, fileName, overwrite);
 
         data.SaveUid = SaveSlotResolver.EnsureCurrentSaveUid();
         data.CreatedUtc = DateTime.UtcNow;

@@ -9,16 +9,33 @@ internal sealed class BrowserModals(
     private const float ButtonWidth = 120f;
 
     private bool deletePopupOpened;
-    private bool conflictPopupOpened;
+    private bool overwritePopupOpened;
+    private bool errorPopupOpened;
 
     public void Render() {
-        RenderDeleteModal();
-        RenderConflictModal();
+        RenderConfirmModal(
+            "Quicksave Confirm Delete",
+            $"Delete \"{state.PendingDeleteLabel}\"?",
+            state.ShowDeleteModal,
+            ref deletePopupOpened,
+            commands.ConfirmDelete,
+            state.CancelDelete
+        );
+        RenderConfirmModal(
+            "Quicksave Confirm Overwrite",
+            $"{state.OverwriteMessage}\nAre you sure you want to overwrite it?",
+            state.ShowOverwriteModal,
+            ref overwritePopupOpened,
+            commands.ConfirmOverwrite,
+            state.CancelOverwrite
+        );
+        RenderErrorModal();
     }
 
     public void ResetTransient() {
         deletePopupOpened = false;
-        conflictPopupOpened = false;
+        overwritePopupOpened = false;
+        errorPopupOpened = false;
     }
 
     public bool TryCancelOnEscape() {
@@ -28,58 +45,66 @@ internal sealed class BrowserModals(
             return true;
         }
 
-        if (state.ShowConflictModal) {
-            state.ClearConflict();
-            conflictPopupOpened = false;
+        if (state.ShowOverwriteModal) {
+            state.CancelOverwrite();
+            overwritePopupOpened = false;
+            return true;
+        }
+
+        if (state.ShowErrorModal) {
+            state.ClearError();
+            errorPopupOpened = false;
             return true;
         }
 
         return false;
     }
 
-    private void RenderDeleteModal() {
-        if (!TryBeginModal(
-                "Quicksave Confirm Delete",
-                state.ShowDeleteModal,
-                ref deletePopupOpened,
-                state.CancelDelete
-            )) {
+    private static void RenderConfirmModal(
+        string popupId,
+        string message,
+        bool shouldShow,
+        ref bool popupOpened,
+        Action onConfirm,
+        Action onCancel
+    ) {
+        if (!TryBeginModal(popupId, shouldShow, ref popupOpened, onCancel)) {
             return;
         }
 
-        ImGui.TextUnformatted($"Delete \"{state.PendingDeleteLabel}\"?");
+        ImGui.TextUnformatted(message);
         ImGui.Separator();
 
         if (ImGui.Button("Yes", new System.Numerics.Vector2(ButtonWidth, 0))) {
-            commands.ConfirmDelete();
+            onConfirm();
             ImGui.CloseCurrentPopup();
         }
 
         ImGui.SameLine();
 
         if (ImGui.Button("No", new System.Numerics.Vector2(ButtonWidth, 0))) {
-            state.CancelDelete();
+            onCancel();
             ImGui.CloseCurrentPopup();
         }
 
         ImGui.EndPopup();
     }
 
-    private void RenderConflictModal() {
+    private void RenderErrorModal() {
         if (!TryBeginModal(
-                "Quicksave Conflict",
-                state.ShowConflictModal,
-                ref conflictPopupOpened,
-                state.ClearConflict
+                "Quicksave Error",
+                state.ShowErrorModal,
+                ref errorPopupOpened,
+                state.ClearError
             )) {
             return;
         }
 
-        ImGui.TextUnformatted(state.ConflictMessage ?? "A file or folder with that name already exists.");
+        ImGui.TextUnformatted(state.ErrorMessage ?? "");
         ImGui.Separator();
 
         if (ImGui.Button("OK", new System.Numerics.Vector2(ButtonWidth, 0))) {
-            state.ClearConflict();
+            state.ClearError();
             ImGui.CloseCurrentPopup();
         }
 

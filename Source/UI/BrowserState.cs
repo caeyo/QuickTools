@@ -43,9 +43,15 @@ internal sealed class BrowserState {
 
     public bool ShowDeleteModal { get; private set; }
 
-    public string? ConflictMessage { get; private set; }
+    public Action? PendingOverwrite { get; private set; }
 
-    public bool ShowConflictModal { get; private set; }
+    public string? OverwriteMessage { get; private set; }
+
+    public bool ShowOverwriteModal { get; private set; }
+
+    public string? ErrorMessage { get; private set; }
+
+    public bool ShowErrorModal { get; private set; }
 
     public bool FocusWindow { get; set; }
 
@@ -108,20 +114,33 @@ internal sealed class BrowserState {
         ShowDeleteModal = false;
     }
 
-    public void ShowConflict(string message) {
-        ConflictMessage = message;
-        ShowConflictModal = true;
+    public void BeginOverwrite(string message, Action overwrite) {
+        PendingOverwrite = overwrite;
+        OverwriteMessage = message;
+        ShowOverwriteModal = true;
     }
 
-    public void ClearConflict() {
-        ConflictMessage = null;
-        ShowConflictModal = false;
+    public void CancelOverwrite() {
+        PendingOverwrite = null;
+        OverwriteMessage = null;
+        ShowOverwriteModal = false;
+    }
+
+    public void ShowError(string message) {
+        ErrorMessage = message;
+        ShowErrorModal = true;
+    }
+
+    public void ClearError() {
+        ErrorMessage = null;
+        ShowErrorModal = false;
     }
 
     public void ResetTransient() {
         CancelInlineEdit();
         CancelDelete();
-        ClearConflict();
+        CancelOverwrite();
+        ClearError();
         FocusWindow = false;
         FocusEditField = false;
     }
