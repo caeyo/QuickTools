@@ -4,7 +4,7 @@ using Monocle;
 namespace Celeste.Mod.QuickTools.Playback;
 
 internal static class QuicksaveLoadFreeze {
-    private static readonly VirtualInput[] UnfreezeInputs = [
+    private static VirtualInput[] UnfreezeInputs => [
         Input.Dash,
         Input.Jump,
         Input.Grab,
