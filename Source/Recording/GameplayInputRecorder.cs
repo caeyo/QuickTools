@@ -1,4 +1,3 @@
-using Celeste.Mod.QuickTools.Interop;
 using Celeste.Mod.QuickTools.Playback;
 using Celeste.Mod.QuickTools.Quicksave;
 using Monocle;
@@ -7,22 +6,16 @@ using TAS;
 namespace Celeste.Mod.QuickTools.Recording;
 
 internal static class GameplayInputRecorder {
-    private static bool skippedFrozenFrame;
-
     public static void OnAfterInputUpdate() {
-        skippedFrozenFrame = SpeedrunToolBridge.IsGameFrozen;
-        RecordFrame();
-    }
-
-    public static void OnBeforeLevelUpdate() {
-        if (skippedFrozenFrame) {
-            skippedFrozenFrame = false;
-            RecordFrame();
+        if (Engine.FreezeTimer > 0f && Engine.Scene is Level level) {
+            RecordFrame(level);
         }
     }
 
-    private static void RecordFrame() {
-        if (!QuicksaveTracker.IsTracking || Engine.Scene is not Level level || !ShouldRecordFrame(level)) {
+    public static void OnBeforeLevelUpdate(Level level) => RecordFrame(level);
+
+    private static void RecordFrame(Level level) {
+        if (!QuicksaveTracker.IsTracking || !ShouldRecordFrame(level)) {
             return;
         }
 
@@ -36,7 +29,6 @@ internal static class GameplayInputRecorder {
 
     private static bool ShouldRecordFrame(Level level) =>
         !QuicksaveLoadFreeze.IsWaiting
-        && !SpeedrunToolBridge.IsGameFrozen
         && !Manager.Running
         && level is not { Paused: true, PauseMainMenuOpen: false };
 }
