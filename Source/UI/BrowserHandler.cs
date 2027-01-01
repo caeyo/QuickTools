@@ -51,6 +51,13 @@ internal sealed class BrowserHandler : ImGuiHandler {
             return;
         }
 
+        if (ImGui.IsKeyPressed(ImGuiKey.Escape, false) && !TryCancelOnEscape()) {
+            Close();
+            Input.ESC.ConsumeBuffer();
+            Input.Pause.ConsumeBuffer();
+            return;
+        }
+
         float uiScale = ComputeUiScale();
         ApplyUiScale(uiScale);
 
@@ -125,7 +132,7 @@ internal sealed class BrowserHandler : ImGuiHandler {
         BrowserHooks.OnBrowserClosed();
     }
 
-    public bool TryCancelOnEscape() {
+    private bool TryCancelOnEscape() {
         if (modals.TryCancelOnEscape()) {
             return true;
         }

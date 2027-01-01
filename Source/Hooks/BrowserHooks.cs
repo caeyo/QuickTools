@@ -20,18 +20,6 @@ internal static class BrowserHooks {
 
     internal static void OnBrowserClosed() => HotkeyBlocker.Detach();
 
-    internal static void OnAfterInputUpdate() {
-        if (BrowserHandler.Instance is not { Visible: true } browser
-            || !Input.ESC.Pressed
-            || browser.TryCancelOnEscape()) {
-            return;
-        }
-
-        browser.Close();
-        Input.ESC.ConsumePress();
-        Input.Pause.ConsumePress();
-    }
-
     private static void SuspendUpdateWhileOpen(ILContext il) {
         ILCursor cursor = new(il);
         cursor.GotoNext(MoveType.After, instr => instr.MatchCall(typeof(MInput), nameof(MInput.Update)));

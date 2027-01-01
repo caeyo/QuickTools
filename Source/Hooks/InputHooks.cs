@@ -16,7 +16,6 @@ internal static class InputHooks {
 
     private static void OnMInputUpdate(On.Monocle.MInput.orig_Update orig) {
         orig();
-        BrowserHooks.OnAfterInputUpdate();
         if (BrowserHooks.IsBrowserOpen()) {
             return;
         }
