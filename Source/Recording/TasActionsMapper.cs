@@ -21,6 +21,7 @@ internal class TasActionsMapper {
         if (!menu) {
             actions += jump.Update(RawPressed(Input.Jump), Input.Jump.Check);
             actions += DashActions();
+            actions += Input.Talk.Check && !actions.Contains(",X") ? ",N" : "";
             actions += Input.GrabCheck ? ",G" : "";
         }
 
