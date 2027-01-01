@@ -77,6 +77,6 @@ internal static class MovementInputSampler {
         }
 
         float magnitude = MathHelper.Clamp(feather.Length(), 0f, 1f);
-        return string.Create(CultureInfo.InvariantCulture, $",F,{(int) MathF.Round(angle)},{magnitude:0.###}");
+        return string.Create(CultureInfo.InvariantCulture, $",F,{angle:0.####},{magnitude:0.###}");
     }
 }
