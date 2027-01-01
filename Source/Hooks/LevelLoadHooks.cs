@@ -18,6 +18,6 @@ internal static class LevelLoadHooks {
         }
 
         QuicksaveLoadFreeze.Cancel();
-        QuicksaveTracker.Reset(level.Session);
+        QuicksaveTracker.Reset(level, playerIntro);
     }
 }

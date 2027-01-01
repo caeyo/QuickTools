@@ -26,7 +26,10 @@ internal static class QuicksavePlayback {
 
     public static void Start(Session session, QuicksaveData loaded) {
         string tasFilePath = WriteTempTasFile(loaded.Inputs);
-        Engine.Scene = new LevelLoader(session);
+        LevelLoader loader = new(session) { PlayerIntroTypeOverride = loaded.Start.Intro };
+        loader.Level.TimeActive = loaded.Start.TimeActive;
+        loader.Level.RawTimeActive = loaded.Start.RawTimeActive;
+        Engine.Scene = loader;
 
         Reset();
 

@@ -11,15 +11,23 @@ internal sealed class QuicksaveStartPoint {
     public int? RespawnX { get; init; }
     public int? RespawnY { get; init; }
 
-    public static QuicksaveStartPoint FromSession(Session session) => new() {
-        AreaSid = session.Area.SID,
-        SideMode = session.Area.Mode switch {
+    [JsonConverter(typeof(JsonStringEnumConverter<Player.IntroTypes>))]
+    public Player.IntroTypes? Intro { get; init; }
+    public float TimeActive { get; init; }
+    public float RawTimeActive { get; init; }
+
+    public static QuicksaveStartPoint FromLevel(Level level, Player.IntroTypes intro) => new() {
+        AreaSid = level.Session.Area.SID,
+        SideMode = level.Session.Area.Mode switch {
             AreaMode.BSide => "BSide",
             AreaMode.CSide => "CSide",
             _ => "Normal",
         },
-        Level = session.Level,
-        RespawnX = (int?) session.RespawnPoint?.X,
-        RespawnY = (int?) session.RespawnPoint?.Y,
+        Level = level.Session.Level,
+        RespawnX = (int?) level.Session.RespawnPoint?.X,
+        RespawnY = (int?) level.Session.RespawnPoint?.Y,
+        Intro = intro,
+        TimeActive = level.TimeActive,
+        RawTimeActive = level.RawTimeActive,
     };
 }

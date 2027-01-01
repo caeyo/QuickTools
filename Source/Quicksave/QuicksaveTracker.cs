@@ -27,9 +27,9 @@ internal static class QuicksaveTracker {
         }
     }
 
-    public static void Reset(Session session) {
-        startPoint = QuicksaveStartPoint.FromSession(session);
-        startSessionXml = SessionSnapshot.CaptureSessionXml(session);
+    public static void Reset(Level level, Player.IntroTypes intro) {
+        startPoint = QuicksaveStartPoint.FromLevel(level, intro);
+        startSessionXml = SessionSnapshot.CaptureSessionXml(level.Session);
         startModSessions = SessionSnapshot.CaptureModSessions();
         InputBuffer.Clear();
         Mapper.Reset();
