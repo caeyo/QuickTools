@@ -1,4 +1,3 @@
-using Celeste.Mod.QuickTools.Interop;
 using Microsoft.Xna.Framework;
 using Monocle;
 
@@ -11,18 +10,8 @@ internal static class MovementInputSampler {
     private const float AimSnapWide = MathF.PI / 8f; // 22.5°
     private const float AimSnapSkew = MathF.PI / 36f; // 5° — subtracted when angle < 0
 
-    internal static bool UsesAnalogLocomotion(Player? player) {
-        if (player is not { Dead: false }) {
-            return false;
-        }
-
-        int state = player.StateMachine.State;
-        if (state is Player.StSwim or Player.StStarFly) {
-            return true;
-        }
-
-        return QuickToolsInterop.UsesAnalogLocomotion(player);
-    }
+    internal static bool UsesAnalogLocomotion(Player? player) =>
+        player is { Dead: false, StateMachine.State: Player.StSwim or Player.StStarFly };
 
     internal static void AppendCardinalDirections(Level level, List<string> actions) {
         if (level.Paused) {

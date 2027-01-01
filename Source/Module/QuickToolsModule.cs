@@ -29,11 +29,6 @@ public class QuickToolsModule : EverestModule {
 #endif
     }
 
-    public override void Initialize() {
-        typeof(QuickToolsInterop).ModInterop();
-        QuickToolsInterop.InitExports();
-    }
-
     public override void Load() {
         typeof(SpeedrunToolSaveLoadImports).ModInterop();
 
