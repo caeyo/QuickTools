@@ -15,10 +15,12 @@ internal sealed class BrowserCommands(
                 return;
             }
 
-            QuicksaveStore.Move(sourcePath, target, overwrite);
+            if (!QuicksaveStore.Move(sourcePath, target, overwrite)) {
+                state.BeginOverwrite(() => TryMoveFile(sourcePath, targetDirectory, overwrite: true));
+                return;
+            }
+
             state.RefreshEntries();
-        } catch (QuicksaveExistsException ex) {
-            state.BeginOverwrite(ex.Message, () => TryMoveFile(sourcePath, targetDirectory, overwrite: true));
         } catch (IOException ex) {
             state.ShowError(ex.Message);
         } catch (Exception ex) {
@@ -43,18 +45,19 @@ internal sealed class BrowserCommands(
         }
 
         try {
+            bool completed = true;
             switch (state.EditMode) {
                 case InlineEditMode.Saving:
-                    QuicksaveService.SaveQuicksave(name, state.CurrentDirectory, overwrite);
+                    completed = QuicksaveService.SaveQuicksave(name, state.CurrentDirectory, overwrite);
                     break;
 
                 case InlineEditMode.SavingTo when state.EditTargetPath is { } savePath:
-                    QuicksaveService.SaveQuicksave(name, savePath, overwrite);
+                    completed = QuicksaveService.SaveQuicksave(name, savePath, overwrite);
                     break;
 
                 case InlineEditMode.RenamingFile or InlineEditMode.RenamingFolder
                     when state.EditTargetPath is { } renamePath:
-                    QuicksaveStore.Rename(renamePath, name, overwrite);
+                    completed = QuicksaveStore.Rename(renamePath, name, overwrite);
                     break;
 
                 case InlineEditMode.CreatingFolder:
@@ -65,10 +68,13 @@ internal sealed class BrowserCommands(
                     return;
             }
 
+            if (!completed) {
+                state.BeginOverwrite(() => ConfirmInlineEdit(overwrite: true));
+                return;
+            }
+
             state.CancelInlineEdit();
             state.RefreshEntries();
-        } catch (QuicksaveExistsException ex) {
-            state.BeginOverwrite(ex.Message, () => ConfirmInlineEdit(overwrite: true));
         } catch (Exception ex) when (ex is IOException or ArgumentException) {
             state.ShowError(ex.Message);
         } catch (Exception ex) {

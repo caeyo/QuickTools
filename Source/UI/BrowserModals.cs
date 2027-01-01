@@ -23,7 +23,7 @@ internal sealed class BrowserModals(
         );
         RenderConfirmModal(
             "Quicksave Confirm Overwrite",
-            $"{state.OverwriteMessage}\nAre you sure you want to overwrite it?",
+            "A quicksave with that name already exists.\nAre you sure you want to overwrite it?",
             state.ShowOverwriteModal,
             ref overwritePopupOpened,
             commands.ConfirmOverwrite,

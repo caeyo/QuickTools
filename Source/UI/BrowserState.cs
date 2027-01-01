@@ -45,9 +45,7 @@ internal sealed class BrowserState {
 
     public Action? PendingOverwrite { get; private set; }
 
-    public string? OverwriteMessage { get; private set; }
-
-    public bool ShowOverwriteModal { get; private set; }
+    public bool ShowOverwriteModal => PendingOverwrite != null;
 
     public string? ErrorMessage { get; private set; }
 
@@ -114,16 +112,12 @@ internal sealed class BrowserState {
         ShowDeleteModal = false;
     }
 
-    public void BeginOverwrite(string message, Action overwrite) {
+    public void BeginOverwrite(Action overwrite) {
         PendingOverwrite = overwrite;
-        OverwriteMessage = message;
-        ShowOverwriteModal = true;
     }
 
     public void CancelOverwrite() {
         PendingOverwrite = null;
-        OverwriteMessage = null;
-        ShowOverwriteModal = false;
     }
 
     public void ShowError(string message) {

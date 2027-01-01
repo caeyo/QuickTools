@@ -24,15 +24,9 @@ internal static class QuicksaveStore {
         return fullPath;
     }
 
-    public static string ResolveNewFile(string directory, string name, bool overwrite) {
+    public static string ResolveNewFile(string directory, string name) {
         ValidateName(name);
-
-        string fullPath = Path.Combine(ResolveDirectory(directory), EnsureExtension(name));
-        if (!overwrite && File.Exists(fullPath)) {
-            throw new QuicksaveExistsException(fullPath);
-        }
-
-        return fullPath;
+        return Path.Combine(ResolveDirectory(directory), EnsureExtension(name));
     }
 
     private static string ResolveNewFolder(string parentDirectory, string name) {
@@ -46,27 +40,39 @@ internal static class QuicksaveStore {
         return fullPath;
     }
 
-    public static void Move(string sourcePath, string targetDirectory, bool overwrite) {
+    public static bool Move(string sourcePath, string targetDirectory, bool overwrite) {
         string source = ResolveExistingFile(sourcePath);
         string target = ResolveDirectory(targetDirectory);
         Directory.CreateDirectory(target);
 
-        File.Move(source, ResolveNewFile(target, Path.GetFileName(source), overwrite), overwrite);
+        string destination = ResolveNewFile(target, Path.GetFileName(source));
+        if (!overwrite && File.Exists(destination)) {
+            return false;
+        }
+
+        File.Move(source, destination, overwrite);
+        return true;
     }
 
-    public static void Rename(string path, string newName, bool overwrite) {
+    public static bool Rename(string path, string newName, bool overwrite) {
         string fullPath = ResolveInsideRoot(path, nameof(path));
         string parent = Path.GetDirectoryName(fullPath)!;
 
         if (File.Exists(fullPath)) {
-            bool sameFile = EnsureExtension(newName)
-                .Equals(Path.GetFileName(fullPath), StringComparison.OrdinalIgnoreCase);
-            File.Move(fullPath, ResolveNewFile(parent, newName, overwrite || sameFile), overwrite);
+            string destination = ResolveNewFile(parent, newName);
+            bool sameFile = destination.Equals(fullPath, StringComparison.OrdinalIgnoreCase);
+            if (!overwrite && !sameFile && File.Exists(destination)) {
+                return false;
+            }
+
+            File.Move(fullPath, destination, overwrite);
         } else if (Directory.Exists(fullPath)) {
             Directory.Move(fullPath, ResolveNewFolder(parent, newName));
         } else {
             throw new FileNotFoundException($"Quicksave path not found: {path}");
         }
+
+        return true;
     }
 
     public static void Delete(string path) {
