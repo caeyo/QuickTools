@@ -8,7 +8,21 @@ using TAS;
 namespace Celeste.Mod.QuickTools.Recording;
 
 internal static class GameplayInputRecorder {
+    private static bool skippedFrozenFrame;
+
     public static void OnAfterInputUpdate() {
+        skippedFrozenFrame = SpeedrunToolBridge.IsGameFrozen;
+        RecordFrame();
+    }
+
+    public static void OnBeforeLevelUpdate() {
+        if (skippedFrozenFrame) {
+            skippedFrozenFrame = false;
+            RecordFrame();
+        }
+    }
+
+    private static void RecordFrame() {
         if (!QuicksaveTracker.IsTracking || Engine.Scene is not Level level || !ShouldRecordFrame(level)) {
             return;
         }

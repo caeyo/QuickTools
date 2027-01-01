@@ -6,9 +6,11 @@ namespace Celeste.Mod.QuickTools.Hooks;
 internal static class InputHooks {
     public static void Apply() {
         On.Monocle.MInput.Update += OnMInputUpdate;
+        On.Celeste.Level.Update += OnLevelUpdate;
     }
 
     public static void Unapply() {
+        On.Celeste.Level.Update -= OnLevelUpdate;
         On.Monocle.MInput.Update -= OnMInputUpdate;
     }
 
@@ -17,5 +19,10 @@ internal static class InputHooks {
         BrowserInputHooks.OnAfterInputUpdate();
         QuicksaveLoadFreeze.OnAfterInputUpdate();
         GameplayInputRecorder.OnAfterInputUpdate();
+    }
+
+    private static void OnLevelUpdate(On.Celeste.Level.orig_Update orig, Level level) {
+        GameplayInputRecorder.OnBeforeLevelUpdate();
+        orig(level);
     }
 }
