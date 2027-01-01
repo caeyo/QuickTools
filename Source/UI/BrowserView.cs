@@ -43,6 +43,7 @@ internal sealed class BrowserView(
         float listHeight = -(InlineEditAreaHeight + ImGui.GetStyle().ItemSpacing.Y);
 
         if (!ImGui.BeginChild("QuicksaveEntryList", new System.Numerics.Vector2(0, listHeight))) {
+            ImGui.EndChild();
             return;
         }
 
