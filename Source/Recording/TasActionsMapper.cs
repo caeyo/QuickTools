@@ -48,11 +48,11 @@ internal class TasActionsMapper {
 
         if (Settings.Instance.CrouchDashMode == CrouchDashModes.Hold) {
             bool crouch = pressed ? Input.CrouchDash.Check : crouchDash.Active;
-            return dash.Update(pressed && !crouch, check && !crouch)
+            return dash.Update(pressed && !crouch, check && !crouch, !Input.Talk.Check)
                 + crouchDash.Update(pressed && crouch, check && crouch);
         }
 
-        return dash.Update(pressed, check)
+        return dash.Update(pressed, check, !Input.Talk.Check)
             + crouchDash.Update(RawPressed(Input.CrouchDash), Input.CrouchDash.Check);
     }
 
