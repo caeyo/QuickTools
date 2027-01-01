@@ -21,7 +21,7 @@ public static class SpeedrunToolBridge {
 
     public static bool IsLoaded => loaded ??= Everest.Loader.DependencyLoaded(Meta);
 
-    public static bool IsEnabled {
+    private static bool IsEnabled {
         get {
             if (!IsLoaded) {
                 return false;
@@ -60,11 +60,10 @@ public static class SpeedrunToolBridge {
 
     // On success, SpeedrunTool applies its own post-save freeze
     public static bool TrySaveState() {
-        if (!IsLoaded || !IsEnabled) {
+        if (!IsEnabled) {
             return false;
         }
 
-        EnsureResolved();
         if (saveState == null) {
             return false;
         }

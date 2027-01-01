@@ -2,11 +2,15 @@ using Celeste.Mod.QuickTools.Interop;
 using Celeste.Mod.QuickTools.Module;
 using Celeste.Mod.QuickTools.Quicksave;
 using Celeste.Mod.QuickTools.Recording;
+using System.Text;
+using Monocle;
 using TAS;
 
 namespace Celeste.Mod.QuickTools.Playback;
 
 internal static class QuicksavePlayback {
+    private static readonly UTF8Encoding TasFileEncoding = new(encoderShouldEmitUTF8Identifier: false);
+
     private static bool watching;
     private static bool playbackStarted;
     private static string? tempTasPath;
@@ -21,8 +25,10 @@ internal static class QuicksavePlayback {
         loadedQuicksave = null;
     }
 
-    // Takes ownership of the temp TAS file and deletes it once playback ends
-    public static void Start(string tempTasFilePath, QuicksaveData loaded) {
+    public static void Start(Session session, QuicksaveData loaded) {
+        string tasFilePath = WriteTempTasFile(loaded.Inputs);
+        Engine.Scene = new LevelLoader(session);
+
         Reset();
 
         loadedQuicksave = loaded.Clone();
@@ -31,7 +37,7 @@ internal static class QuicksavePlayback {
 
         QuicksaveLoadFreeze.Cancel();
 
-        tempTasPath = tempTasFilePath;
+        tempTasPath = tasFilePath;
         Manager.AddMainThreadAction(() => {
             if (Manager.Running) {
                 Manager.DisableRun();
@@ -42,8 +48,9 @@ internal static class QuicksavePlayback {
                 filePathOverridden = true;
             }
 
+            // Must come before FilePath: RefreshInputs clears parsed inputs when NextState is Disabled
             Manager.NextState = Manager.State.Running;
-            Manager.Controller.FilePath = tempTasFilePath;
+            Manager.Controller.FilePath = tasFilePath;
         });
     }
 
@@ -62,6 +69,7 @@ internal static class QuicksavePlayback {
             return;
         }
 
+        // EnableRun happens on a later Manager.Update after we set NextState
         if (!playbackStarted) {
             return;
         }
@@ -80,13 +88,38 @@ internal static class QuicksavePlayback {
         CleanUpTasFile();
         SeedTracker();
 
-        if (ShouldSavestateOnLoad() && SpeedrunToolBridge.TrySaveState()) {
+        if (QuickToolsModule.Settings.SavestateOnQuicksaveLoad && SpeedrunToolBridge.TrySaveState()) {
             Logger.Info(QuicksaveConstants.LogTag, "Quicksave playback finished; created SpeedrunTool savestate.");
             return;
         }
 
         QuicksaveLoadFreeze.Begin();
         Logger.Info(QuicksaveConstants.LogTag, "Quicksave playback finished; CelesteTAS stopped.");
+    }
+
+    private static string GetPlaybackBreakpointLine() {
+        PlaybackSpeed speed = QuickToolsModule.Settings.PlaybackSpeed;
+        return speed == PlaybackSpeed.Max ? "***" : $"***{(int) speed}";
+    }
+
+    private static string WriteTempTasFile(IReadOnlyList<string> inputs) {
+        Directory.CreateDirectory(QuicksaveStore.TempDirectory);
+        string path = Path.Combine(
+            QuicksaveStore.TempDirectory,
+            $"{QuicksaveConstants.TempTasPrefix}{Guid.NewGuid():N}.tas"
+        );
+
+        using StreamWriter writer = new(path, false, TasFileEncoding);
+
+        foreach (string line in inputs) {
+            writer.WriteLine(line);
+        }
+
+        writer.WriteLine(GetPlaybackBreakpointLine());
+
+        // Neutral frame after the breakpoint, where playback pauses and the load freeze takes over
+        writer.WriteLine("1");
+        return path;
     }
 
     private static void CleanUpTasFile() {
@@ -141,11 +174,5 @@ internal static class QuicksavePlayback {
             QuicksaveConstants.LogTag,
             $"Seeded input tracker with {data.Inputs.Count} lines from loaded quicksave."
         );
-    }
-
-    private static bool ShouldSavestateOnLoad() {
-        return QuickToolsModule.Settings.SavestateOnQuicksaveLoad
-            && SpeedrunToolBridge.IsLoaded
-            && SpeedrunToolBridge.IsEnabled;
     }
 }

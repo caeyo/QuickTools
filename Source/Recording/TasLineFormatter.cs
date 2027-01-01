@@ -4,7 +4,6 @@ using System.Text;
 namespace Celeste.Mod.QuickTools.Recording;
 
 internal static class TasLineFormatter {
-    private const int MaxFramesDigits = 4;
     // Shared across calls; safe because Celeste's update loop is single-threaded
     private static readonly StringBuilder SharedBuilder = new(64);
 
@@ -24,37 +23,6 @@ internal static class TasLineFormatter {
         SharedBuilder.Append(frames);
         SharedBuilder.Append(suffix);
         return SharedBuilder.ToString();
-    }
-
-    // Left-padded (4-digit) TAS line matching historic FormatFileLine output
-    internal static void WriteFileLine(TextWriter writer, string line) {
-        ReadOnlySpan<char> span = line.AsSpan().TrimStart();
-        int comma = span.IndexOf(',');
-        ReadOnlySpan<char> framePart = comma < 0 ? span : span[..comma];
-        ReadOnlySpan<char> suffix = comma < 0 ? ReadOnlySpan<char>.Empty : span[comma..];
-
-        if (!int.TryParse(framePart, NumberStyles.Integer, CultureInfo.InvariantCulture, out int frames)) {
-            writer.WriteLine(span);
-            return;
-        }
-
-        Span<char> digits = stackalloc char[16];
-        if (!frames.TryFormat(digits, out int written, provider: CultureInfo.InvariantCulture)) {
-            writer.WriteLine(span);
-            return;
-        }
-
-        int pad = MaxFramesDigits - written;
-        for (int i = 0; i < pad; i++) {
-            writer.Write(' ');
-        }
-
-        writer.Write(digits[..written]);
-        if (!suffix.IsEmpty) {
-            writer.Write(suffix);
-        }
-
-        writer.WriteLine();
     }
 
     private static void AppendSuffix(

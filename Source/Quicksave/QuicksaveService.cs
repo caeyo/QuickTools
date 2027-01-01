@@ -30,14 +30,26 @@ internal static class QuicksaveService {
         string fullPath = QuicksaveStore.ResolveExistingFile(filePath);
         QuicksaveData data = QuicksaveSerializer.Read(fullPath);
 
-        Session session = SessionLoadHelper.PrepareSession(data);
-        string tempTasPath = SessionLoadHelper.WriteTempTasFile(data.Inputs);
-
-        Engine.Scene = new LevelLoader(session);
-        QuicksavePlayback.Start(tempTasPath, data);
+        int saveSlot = SaveSlotResolver.ResolveSlot(data.SaveUid);
+        QuicksavePlayback.Start(PrepareSession(data, saveSlot), data);
         Logger.Info(
             QuicksaveConstants.LogTag,
-            $"Loading quicksave playback from {fullPath} in save slot {SaveSlotResolver.ResolveSlot(data.SaveUid)}"
+            $"Loading quicksave playback from {fullPath} in save slot {saveSlot}"
         );
+    }
+
+    private static Session PrepareSession(QuicksaveData data, int saveSlot) {
+        SaveSlotResolver.ActivateSaveSlot(saveSlot);
+
+        Session session = SessionSnapshot.RestoreSession(data.SessionXml, data.Start);
+        SessionSnapshot.RestoreModSessions(data.ModSessions);
+        if (SaveData.Instance != null) {
+            // Treat this load as the overworld stats baseline so return-to-map does not
+            // count up deaths/berries that were already on the file before the load.
+            session.OldStats = SaveData.Instance.Areas[session.Area.ID].Clone();
+            SaveData.Instance.CurrentSession = session;
+        }
+
+        return session;
     }
 }
