@@ -16,7 +16,11 @@ internal static class InputHooks {
 
     private static void OnMInputUpdate(On.Monocle.MInput.orig_Update orig) {
         orig();
-        BrowserInputHooks.OnAfterInputUpdate();
+        BrowserHooks.OnAfterInputUpdate();
+        if (BrowserHooks.IsBrowserOpen()) {
+            return;
+        }
+
         QuicksaveLoadFreeze.OnAfterInputUpdate();
         GameplayInputRecorder.OnAfterInputUpdate();
     }

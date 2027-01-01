@@ -14,7 +14,6 @@ internal sealed class BrowserHandler : ImGuiHandler {
     private const float DesignDisplayHeight = 1080f;
 
     private bool savedMouseVisible;
-    private bool appliedFreeze;
     private float savedFontGlobalScale = 1f;
     private float appliedUiScale = 1f;
     private bool forceWindowSize;
@@ -99,17 +98,11 @@ internal sealed class BrowserHandler : ImGuiHandler {
         savedMouseVisible = Engine.Instance.IsMouseVisible;
         Engine.Instance.IsMouseVisible = true;
 
-        appliedFreeze = false;
-        if (Engine.Scene is Level { Paused: false, Frozen: false } level) {
-            level.Frozen = true;
-            appliedFreeze = true;
-        }
-
         savedFontGlobalScale = ImGui.GetIO().FontGlobalScale;
         appliedUiScale = 0f;
         forceWindowSize = true;
 
-        BrowserInputHooks.OnBrowserOpened();
+        BrowserHooks.OnBrowserOpened();
         Visible = true;
     }
 
@@ -127,16 +120,9 @@ internal sealed class BrowserHandler : ImGuiHandler {
         ImGui.GetIO().FontGlobalScale = savedFontGlobalScale;
         appliedUiScale = 1f;
 
-        if (appliedFreeze && Engine.Scene is Level level) {
-            level.Frozen = false;
-        }
-
-        appliedFreeze = false;
         Engine.Instance.IsMouseVisible = savedMouseVisible;
 
-        MInput.Disabled = false;
-        MInput.Active = true;
-        BrowserInputHooks.OnBrowserClosed();
+        BrowserHooks.OnBrowserClosed();
     }
 
     public bool TryCancelOnEscape() {
