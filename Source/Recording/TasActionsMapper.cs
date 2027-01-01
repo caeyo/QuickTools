@@ -3,147 +3,61 @@ using Monocle;
 namespace Celeste.Mod.QuickTools.Recording;
 
 internal class TasActionsMapper {
-    private readonly List<string> currActions = new(16);
-
-    private TasPressSlot jumpSlot = TasPressSlot.None;
-    private TasPressSlot dashSlot = TasPressSlot.None;
-    private TasPressSlot crouchDashSlot = TasPressSlot.None;
-    private TasPressSlot grabSlot = TasPressSlot.None;
-
-    private string? cachedResumeLabel;
-    private string? cachedSkipCutsceneLabel;
-    private string? cachedDialogLanguage;
+    private readonly AlternatingAction jump = new(",J", ",K");
+    private readonly AlternatingAction dash = new(",X", ",C");
+    private readonly AlternatingAction crouchDash = new(",Z", ",V");
+    private readonly AlternatingAction grab = new(",G", ",H");
 
     public void Reset() {
-        jumpSlot = TasPressSlot.None;
-        dashSlot = TasPressSlot.None;
-        crouchDashSlot = TasPressSlot.None;
-        grabSlot = TasPressSlot.None;
+        jump.Reset();
+        dash.Reset();
+        crouchDash.Reset();
+        grab.Reset();
     }
 
-    public void Sample(Level level, Player? player, InputLineBuffer buffer) {
-        currActions.Clear();
-        float? featherAngle = null;
-        float? featherMagnitude = null;
+    public string Sample(Level level, Player? player) {
         bool menu = IsMenuContext(level);
+        bool analog = MovementInputSampler.UsesAnalogMovement(player);
+        string actions = analog ? "" : MovementInputSampler.CardinalDirections(level);
 
-        AppendMovement(level, player, currActions, ref featherAngle, ref featherMagnitude);
         if (!menu) {
-            AppendJump(currActions);
-            AppendDash(currActions);
-            AppendCrouchDash(currActions);
-            AppendGrab(currActions);
-        }
-        AppendMenuInputs(level, menu, currActions);
-
-        buffer.PushFrame(currActions, featherAngle, featherMagnitude);
-    }
-
-    private static void AppendMovement(
-        Level level,
-        Player? player,
-        List<string> actions,
-        ref float? featherAngle,
-        ref float? featherMagnitude
-    ) {
-        if (MovementInputSampler.UsesAnalogMovement(player)) {
-            MovementInputSampler.AppendAnalogMovement(ref featherAngle, ref featherMagnitude);
-            return;
+            actions += jump.Update(RawPressed(Input.Jump), Input.Jump.Check);
+            actions += dash.Update(RawPressed(Input.Dash), Input.Dash.Check);
+            actions += crouchDash.Update(RawPressed(Input.CrouchDash), Input.CrouchDash.Check);
+            actions += grab.Update(RawPressed(Input.Grab), Input.GrabCheck);
         }
 
-        MovementInputSampler.AppendCardinalDirections(level, actions);
-    }
-
-    private void AppendJump(List<string> actions) {
-        jumpSlot = TwoSlotEncoder.Update(jumpSlot, RawPressed(Input.Jump), Input.Jump.Check);
-        AppendSlot(actions, jumpSlot, "J", "K");
-    }
-
-    private void AppendDash(List<string> actions) {
-        dashSlot = TwoSlotEncoder.Update(dashSlot, RawPressed(Input.Dash), Input.Dash.Check);
-        AppendSlot(actions, dashSlot, "X", "C");
-    }
-
-    private void AppendCrouchDash(List<string> actions) {
-        crouchDashSlot = TwoSlotEncoder.Update(
-            crouchDashSlot,
-            RawPressed(Input.CrouchDash),
-            Input.CrouchDash.Check
-        );
-        AppendSlot(actions, crouchDashSlot, "Z", "V");
-    }
-
-    private void AppendGrab(List<string> actions) {
-        grabSlot = TwoSlotEncoder.Update(grabSlot, RawPressed(Input.Grab), Input.GrabCheck);
-        AppendSlot(actions, grabSlot, "G", "H");
-    }
-
-    private void AppendMenuInputs(Level level, bool menu, List<string> actions) {
         if (Input.Pause.Pressed || Input.Pause.Check) {
-            actions.Add("S");
+            actions += ",S";
         }
 
         if (Input.QuickRestart.Pressed) {
-            actions.Add("Q");
+            actions += ",Q";
         }
 
         if (menu && Input.MenuConfirm.Pressed && ShouldRecordConfirm(level)) {
-            actions.Add("O");
+            actions += ",O";
         }
+
+        return analog ? actions + MovementInputSampler.AnalogMovement() : actions;
     }
 
-    private bool ShouldRecordConfirm(Level level) {
+    private static bool ShouldRecordConfirm(Level level) {
         // Dialogue / other non-pause menus: always record confirm.
         if (!level.Paused) {
             return true;
         }
 
         // Main pause only: Resume / Skip Cutscene
-        if (!level.PauseMainMenuOpen) {
-            return false;
-        }
-
-        return IsResumeOrSkipCutsceneSelected(level);
+        return level.PauseMainMenuOpen
+            && level.Entities.FindFirst<TextMenu>()?.Current is TextMenu.Button button
+            && (button.Label == Dialog.Clean("menu_pause_resume")
+                || button.Label == Dialog.Clean("menu_pause_skip_cutscene"));
     }
 
-    private bool IsResumeOrSkipCutsceneSelected(Level level) {
-        if (level.Entities.FindFirst<TextMenu>() is not { } menu
-            || menu.Current is not TextMenu.Button button) {
-            return false;
-        }
-
-        EnsureDialogLabelsCached();
-        return button.Label == cachedResumeLabel
-            || button.Label == cachedSkipCutsceneLabel;
-    }
-
-    private void EnsureDialogLabelsCached() {
-        string? language = Dialog.Language?.Id;
-        if (cachedDialogLanguage == language
-            && cachedResumeLabel != null
-            && cachedSkipCutsceneLabel != null) {
-            return;
-        }
-
-        cachedDialogLanguage = language;
-        cachedResumeLabel = Dialog.Clean("menu_pause_resume");
-        cachedSkipCutsceneLabel = Dialog.Clean("menu_pause_skip_cutscene");
-    }
-
-    private static bool IsMenuContext(Level level) {
-        if (level.Paused) {
-            return true;
-        }
-
-        return Engine.Scene.Tracker.GetEntity<Textbox>() != null;
-    }
+    private static bool IsMenuContext(Level level) =>
+        level.Paused || level.Tracker.GetEntity<Textbox>() != null;
 
     private static bool RawPressed(VirtualButton button) =>
         button.Binding.Pressed(button.GamepadIndex, button.Threshold);
-
-    private static void AppendSlot(List<string> actions, TasPressSlot slot, string slotA, string slotB) {
-        if (slot != TasPressSlot.None) {
-            actions.Add(slot == TasPressSlot.A ? slotA : slotB);
-        }
-    }
 }

@@ -2,7 +2,6 @@ using Celeste.Mod.ImGuiHelper;
 using Celeste.Mod.QuickTools.Hooks;
 using Celeste.Mod.QuickTools.Module;
 using Celeste.Mod.QuickTools.Quicksave;
-using Celeste.Mod.QuickTools.Recording;
 using ImGuiNET;
 using Microsoft.Xna.Framework;
 using Monocle;
@@ -110,7 +109,6 @@ internal sealed class BrowserHandler : ImGuiHandler {
         appliedUiScale = 0f;
         forceWindowSize = true;
 
-        GameplayInputRecorder.Suspend();
         BrowserInputHooks.OnBrowserOpened();
         Visible = true;
     }
@@ -134,7 +132,6 @@ internal sealed class BrowserHandler : ImGuiHandler {
         }
 
         appliedFreeze = false;
-        GameplayInputRecorder.Resume();
         Engine.Instance.IsMouseVisible = savedMouseVisible;
 
         MInput.Disabled = false;

@@ -1,6 +1,7 @@
 using Celeste.Mod.QuickTools.Interop;
 using Celeste.Mod.QuickTools.Playback;
 using Celeste.Mod.QuickTools.Quicksave;
+using Celeste.Mod.QuickTools.UI;
 using Monocle;
 using TAS;
 
@@ -21,15 +22,9 @@ internal static class GameplayInputRecorder {
     }
 
     private static bool ShouldRecordFrame(Level level) =>
-        !IsSuspended
+        BrowserHandler.Instance is not { Visible: true }
         && !QuicksaveLoadFreeze.IsWaiting
         && !SpeedrunToolBridge.IsGameFrozen
         && !Manager.Running
         && level is not { Paused: true, PauseMainMenuOpen: false };
-
-    public static bool IsSuspended { get; private set; }
-
-    public static void Suspend() => IsSuspended = true;
-
-    public static void Resume() => IsSuspended = false;
 }

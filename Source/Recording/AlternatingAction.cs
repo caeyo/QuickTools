@@ -1,0 +1,19 @@
+namespace Celeste.Mod.QuickTools.Recording;
+
+internal class AlternatingAction(string first, string second) {
+    private string current = "";
+
+    public void Reset() => current = "";
+
+    public string Update(bool pressed, bool check) {
+        if (pressed) {
+            current = current == first ? second : first;
+        } else if (!check) {
+            current = "";
+        } else if (current == "") {
+            current = first;
+        }
+
+        return current;
+    }
+}

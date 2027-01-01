@@ -45,6 +45,6 @@ internal static class QuicksaveTracker {
     }
 
     public static void RecordFrame(Level level, Player? player) {
-        Mapper.Sample(level, player, InputBuffer);
+        InputBuffer.PushFrame(Mapper.Sample(level, player));
     }
 }
