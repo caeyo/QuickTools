@@ -2,6 +2,22 @@ using Celeste.Mod.QuickTools.Quicksave;
 
 namespace Celeste.Mod.QuickTools.UI;
 
+internal enum BrowserEntryKind {
+    Folder,
+    File,
+}
+
+internal readonly record struct BrowserEntry(
+    string Name,
+    string FullPath,
+    BrowserEntryKind Kind
+);
+
+internal readonly record struct BrowserBreadcrumb(
+    string Label,
+    string AbsolutePath
+);
+
 internal static class BrowserNavigation {
     public static List<BrowserEntry> ListDirectory(string absolutePath) {
         absolutePath = Path.GetFullPath(absolutePath);

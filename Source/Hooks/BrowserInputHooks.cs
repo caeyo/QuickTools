@@ -24,7 +24,7 @@ internal static class BrowserInputHooks {
     private static void OnMInputUpdate(On.Monocle.MInput.orig_Update orig) {
         orig();
 
-        if (QuicksaveBrowserHandler.Instance is not { Visible: true } browser) {
+        if (BrowserHandler.Instance is not { Visible: true } browser) {
             return;
         }
 
@@ -48,7 +48,7 @@ internal static class BrowserInputHooks {
     }
 
     private static void OnScreenWipeUpdate(On.Celeste.ScreenWipe.orig_Update orig, ScreenWipe self, Scene scene) {
-        if (QuicksaveBrowserHandler.Instance is { Visible: true }) {
+        if (BrowserHandler.Instance is { Visible: true }) {
             return;
         }
 

@@ -1,17 +1,15 @@
+using Celeste.Mod.ImGuiHelper;
 using Celeste.Mod.QuickTools.Hooks;
 using Celeste.Mod.QuickTools.Module;
 using Celeste.Mod.QuickTools.Quicksave;
 using Celeste.Mod.QuickTools.Recording;
 using ImGuiNET;
+using Microsoft.Xna.Framework;
 using Monocle;
 
 namespace Celeste.Mod.QuickTools.UI;
 
-internal sealed class BrowserWindowChrome(
-    BrowserState state,
-    BrowserView view,
-    BrowserModals modals
-) {
+internal sealed class BrowserHandler : ImGuiHandler {
     private const float BaseWindowWidth = 520f;
     private const float BaseWindowHeight = 420f;
     private const float DesignDisplayHeight = 1080f;
@@ -22,7 +20,39 @@ internal sealed class BrowserWindowChrome(
     private float appliedUiScale = 1f;
     private bool forceWindowSize;
 
-    public void Render() {
+    private readonly BrowserState state = new();
+    private readonly BrowserView view;
+    private readonly BrowserModals modals;
+
+    internal static BrowserHandler? Instance { get; private set; }
+
+    internal static void ClearInstance() => Instance = null;
+
+    public BrowserHandler() {
+        Instance = this;
+        Visible = false;
+
+        BrowserCommands commands = new(state, Close);
+        view = new BrowserView(state, commands);
+        modals = new BrowserModals(state, commands);
+    }
+
+    public override void Update(GameTime gameTime) {
+        ButtonBinding openBrowser = QuickToolsModule.Settings.OpenBrowser;
+        if (Visible || !openBrowser.Pressed) {
+            return;
+        }
+
+        openBrowser.ConsumePress();
+        openBrowser.ConsumeBuffer();
+        Open();
+    }
+
+    public override void Render() {
+        if (!Visible) {
+            return;
+        }
+
         float uiScale = ComputeUiScale();
         ApplyUiScale(uiScale);
 
@@ -41,7 +71,7 @@ internal sealed class BrowserWindowChrome(
         if (!ImGui.Begin("Quicksave Browser", ImGuiWindowFlags.NoDocking)) {
             ImGui.End();
             modals.Render();
-            view.FlushPendingActivate();
+            view.FlushPendingActivation();
             return;
         }
 
@@ -55,13 +85,13 @@ internal sealed class BrowserWindowChrome(
 
         ImGui.End();
         modals.Render();
-        view.FlushPendingActivate();
+        view.FlushPendingActivation();
     }
 
-    public void Open() {
+    private void Open() {
         Directory.CreateDirectory(QuicksaveStore.RootPath);
 
-        state.NavigateTo(state.DirectoryRecall.ResolveOpenDirectory(QuicksaveStore.RootPath));
+        state.NavigateTo(Directory.Exists(state.CurrentDirectory) ? state.CurrentDirectory : QuicksaveStore.RootPath);
         state.ResetTransient();
         view.ResetTransient();
         modals.ResetTransient();
@@ -82,10 +112,15 @@ internal sealed class BrowserWindowChrome(
 
         GameplayInputRecorder.Suspend();
         BrowserInputHooks.OnBrowserOpened();
+        Visible = true;
     }
 
     public void Close() {
-        state.DirectoryRecall.Remember(state.CurrentDirectory);
+        if (!Visible) {
+            return;
+        }
+
+        Visible = false;
 
         state.ResetTransient();
         view.ResetTransient();

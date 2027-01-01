@@ -1,9 +1,8 @@
 using Celeste.Mod.QuickTools.Quicksave;
-using ImGuiNET;
 
 namespace Celeste.Mod.QuickTools.UI;
 
-internal sealed class QuicksaveBrowserCommands(
+internal sealed class BrowserCommands(
     BrowserState state,
     Action closeBrowser
 ) {
@@ -86,56 +85,6 @@ internal sealed class QuicksaveBrowserCommands(
         } catch (Exception ex) {
             state.CancelDelete();
             Logger.Warn(QuicksaveConstants.LogTag, $"Failed to delete quicksave: {ex.Message}");
-        }
-    }
-
-    public void RenderEmptySpaceContextMenu() {
-        if (QuicksaveTracker.IsTracking && ImGui.MenuItem("Save")) {
-            state.RequestInlineEdit(InlineEditMode.Saving, BrowserNavigation.DefaultSaveName());
-        }
-
-        if (ImGui.MenuItem("New Folder")) {
-            state.RequestInlineEdit(InlineEditMode.CreatingFolder, "New Folder");
-        }
-    }
-
-    public void RenderFileContextMenu(BrowserEntry entry) {
-        if (ImGui.MenuItem("Load")) {
-            state.RequestActivation(entry);
-        }
-
-        if (ImGui.MenuItem("Rename")) {
-            state.RequestInlineEdit(
-                InlineEditMode.RenamingFile,
-                BrowserNavigation.GetDisplayName(entry),
-                entry.FullPath
-            );
-        }
-
-        if (ImGui.MenuItem("Delete")) {
-            state.BeginDelete(entry.FullPath, BrowserNavigation.GetDisplayName(entry));
-        }
-    }
-
-    public void RenderFolderContextMenu(BrowserEntry entry) {
-        if (QuicksaveTracker.IsTracking && ImGui.MenuItem("Save To")) {
-            state.RequestInlineEdit(
-                InlineEditMode.SavingTo,
-                BrowserNavigation.DefaultSaveName(),
-                entry.FullPath
-            );
-        }
-
-        if (ImGui.MenuItem("Rename")) {
-            state.RequestInlineEdit(
-                InlineEditMode.RenamingFolder,
-                BrowserNavigation.GetDisplayName(entry),
-                entry.FullPath
-            );
-        }
-
-        if (ImGui.MenuItem("Delete")) {
-            state.BeginDelete(entry.FullPath, BrowserNavigation.GetDisplayName(entry));
         }
     }
 }

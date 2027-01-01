@@ -2,10 +2,23 @@ using Celeste.Mod.QuickTools.Quicksave;
 
 namespace Celeste.Mod.QuickTools.UI;
 
+internal enum InlineEditMode {
+    None,
+    Saving,
+    SavingTo,
+    RenamingFile,
+    RenamingFolder,
+    CreatingFolder,
+}
+
+internal readonly record struct PendingInlineEditRequest(
+    InlineEditMode Mode,
+    string DefaultText,
+    string? TargetPath
+);
+
 internal sealed class BrowserState {
     public string CurrentDirectory { get; private set; } = QuicksaveStore.RootPath;
-
-    internal readonly BrowserDirectoryRecall DirectoryRecall = new();
 
     public List<BrowserEntry> Entries { get; } = [];
 
@@ -40,8 +53,6 @@ internal sealed class BrowserState {
 
     private PendingInlineEditRequest? PendingInlineEdit { get; set; }
 
-    private BrowserEntry? pendingActivation;
-
     public void RefreshEntries() {
         Entries.Clear();
         Entries.AddRange(BrowserNavigation.ListDirectory(CurrentDirectory));
@@ -55,15 +66,6 @@ internal sealed class BrowserState {
         RefreshEntries();
         SelectedIndex = Entries.Count > 0 ? 0 : -1;
         CancelInlineEdit();
-    }
-
-    // Activating navigates or closes the browser, which would invalidate cached ids mid-render
-    public void RequestActivation(BrowserEntry entry) => pendingActivation = entry;
-
-    public BrowserEntry? TakePendingActivation() {
-        BrowserEntry? entry = pendingActivation;
-        pendingActivation = null;
-        return entry;
     }
 
     public void RequestInlineEdit(InlineEditMode mode, string defaultText, string? targetPath = null) {
@@ -120,7 +122,6 @@ internal sealed class BrowserState {
         CancelInlineEdit();
         CancelDelete();
         ClearConflict();
-        pendingActivation = null;
         FocusWindow = false;
         FocusEditField = false;
     }

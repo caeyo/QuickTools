@@ -18,7 +18,7 @@ public class QuickToolsModule : EverestModule {
     public override Type SaveDataType => typeof(QuickToolsSaveData);
     public static QuickToolsSaveData SaveData => (QuickToolsSaveData) Instance._SaveData;
 
-    private QuicksaveBrowserHandler? browserHandler;
+    private BrowserHandler? browserHandler;
 
     public QuickToolsModule() {
         Instance = this;
@@ -45,8 +45,8 @@ public class QuickToolsModule : EverestModule {
         LoadFreezeHooks.Apply();
         SpeedrunToolSaveLoadImports.Apply();
 
-        browserHandler = new QuicksaveBrowserHandler();
-        if (!ImGuiManager.Handlers.OfType<QuicksaveBrowserHandler>().Any()) {
+        browserHandler = new BrowserHandler();
+        if (!ImGuiManager.Handlers.OfType<BrowserHandler>().Any()) {
             ImGuiManager.Handlers.Add(browserHandler);
         }
     }
@@ -55,7 +55,7 @@ public class QuickToolsModule : EverestModule {
         if (browserHandler != null) {
             browserHandler.Close();
             ImGuiManager.Handlers.Remove(browserHandler);
-            QuicksaveBrowserHandler.ClearInstance();
+            BrowserHandler.ClearInstance();
             browserHandler = null;
         }
 

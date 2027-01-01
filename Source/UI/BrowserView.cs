@@ -1,20 +1,25 @@
+using Celeste.Mod.QuickTools.Quicksave;
 using ImGuiNET;
 
 namespace Celeste.Mod.QuickTools.UI;
 
 internal sealed class BrowserView(
     BrowserState state,
-    QuicksaveBrowserCommands commands
+    BrowserCommands commands
 ) {
     private const string DragPayloadType = "QS_FILE";
 
     private string? dragSourcePath;
+
+    // Activating navigates or closes the browser, which would invalidate cached ids mid-render
+    private BrowserEntry? pendingActivation;
 
     private static float InlineEditAreaHeight =>
         ImGui.GetFrameHeightWithSpacing() + ImGui.GetStyle().ItemSpacing.Y;
 
     public void ResetTransient() {
         dragSourcePath = null;
+        pendingActivation = null;
     }
 
     public void RenderBreadcrumbs() {
@@ -53,7 +58,7 @@ internal sealed class BrowserView(
                 state.SelectedIndex = i;
 
                 if (ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left)) {
-                    state.RequestActivation(entry);
+                    pendingActivation = entry;
                 }
             }
 
@@ -133,10 +138,13 @@ internal sealed class BrowserView(
         dragSourcePath = null;
     }
 
-    public void FlushPendingActivate() {
-        if (state.TakePendingActivation() is { } entry) {
-            commands.ActivateEntry(entry);
+    public void FlushPendingActivation() {
+        if (pendingActivation is not { } entry) {
+            return;
         }
+
+        pendingActivation = null;
+        commands.ActivateEntry(entry);
     }
 
     private void RenderEmptySpaceContextMenu() {
@@ -147,7 +155,14 @@ internal sealed class BrowserView(
             return;
         }
 
-        commands.RenderEmptySpaceContextMenu();
+        if (QuicksaveTracker.IsTracking && ImGui.MenuItem("Save")) {
+            state.RequestInlineEdit(InlineEditMode.Saving, BrowserNavigation.DefaultSaveName());
+        }
+
+        if (ImGui.MenuItem("New Folder")) {
+            state.RequestInlineEdit(InlineEditMode.CreatingFolder, "New Folder");
+        }
+
         ImGui.EndPopup();
     }
 
@@ -157,12 +172,52 @@ internal sealed class BrowserView(
         }
 
         if (entry.Kind == BrowserEntryKind.File) {
-            commands.RenderFileContextMenu(entry);
+            RenderFileMenuItems(entry);
         } else {
-            commands.RenderFolderContextMenu(entry);
+            RenderFolderMenuItems(entry);
         }
 
         ImGui.EndPopup();
+    }
+
+    private void RenderFileMenuItems(BrowserEntry entry) {
+        if (ImGui.MenuItem("Load")) {
+            pendingActivation = entry;
+        }
+
+        if (ImGui.MenuItem("Rename")) {
+            state.RequestInlineEdit(
+                InlineEditMode.RenamingFile,
+                BrowserNavigation.GetDisplayName(entry),
+                entry.FullPath
+            );
+        }
+
+        if (ImGui.MenuItem("Delete")) {
+            state.BeginDelete(entry.FullPath, BrowserNavigation.GetDisplayName(entry));
+        }
+    }
+
+    private void RenderFolderMenuItems(BrowserEntry entry) {
+        if (QuicksaveTracker.IsTracking && ImGui.MenuItem("Save To")) {
+            state.RequestInlineEdit(
+                InlineEditMode.SavingTo,
+                BrowserNavigation.DefaultSaveName(),
+                entry.FullPath
+            );
+        }
+
+        if (ImGui.MenuItem("Rename")) {
+            state.RequestInlineEdit(
+                InlineEditMode.RenamingFolder,
+                BrowserNavigation.GetDisplayName(entry),
+                entry.FullPath
+            );
+        }
+
+        if (ImGui.MenuItem("Delete")) {
+            state.BeginDelete(entry.FullPath, BrowserNavigation.GetDisplayName(entry));
+        }
     }
 
     private void RenderFileDragSource(BrowserEntry entry) {
