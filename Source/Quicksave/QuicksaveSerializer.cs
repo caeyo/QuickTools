@@ -22,25 +22,29 @@ internal static class QuicksaveSerializer {
             throw new FileNotFoundException($"Quicksave file not found: {path}");
         }
 
-        QuicksaveData data = JsonSerializer.Deserialize<QuicksaveData>(File.ReadAllText(path), Options)
-            ?? throw new InvalidDataException($"Failed to deserialize quicksave: {path}");
+        return Parse(File.ReadAllText(path), path);
+    }
+
+    public static QuicksaveData Parse(string text, string source) {
+        QuicksaveData data = JsonSerializer.Deserialize<QuicksaveData>(text, Options)
+            ?? throw new InvalidDataException($"Failed to deserialize quicksave: {source}");
 
         if (data.Version != QuicksaveData.CurrentVersion) {
-            throw new InvalidDataException($"Unsupported quicksave version {data.Version} in {path}");
+            throw new InvalidDataException($"Unsupported quicksave version {data.Version} in {source}");
         }
 
         if (string.IsNullOrWhiteSpace(data.SaveUid)) {
             data.SaveUid = null;
         } else if (!QuicksaveData.IsValidSaveUid(data.SaveUid)) {
-            throw new InvalidDataException($"Quicksave has an invalid save UID: {path}");
+            throw new InvalidDataException($"Quicksave has an invalid save UID: {source}");
         }
 
         if (string.IsNullOrWhiteSpace(data.Start.AreaSid)) {
-            throw new InvalidDataException($"Quicksave missing start area SID: {path}");
+            throw new InvalidDataException($"Quicksave missing start area SID: {source}");
         }
 
         if (string.IsNullOrWhiteSpace(data.SessionXml)) {
-            throw new InvalidDataException($"Quicksave missing session snapshot: {path}");
+            throw new InvalidDataException($"Quicksave missing session snapshot: {source}");
         }
 
         return data;

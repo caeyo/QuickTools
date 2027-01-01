@@ -32,13 +32,15 @@ internal static class QuicksaveService {
 
     public static void LoadQuicksave(string filePath) {
         string fullPath = QuicksaveStore.ResolveExistingFile(filePath);
-        QuicksaveData data = QuicksaveSerializer.Read(fullPath);
+        Load(QuicksaveSerializer.Read(fullPath), fullPath);
+    }
 
+    public static void Load(QuicksaveData data, string source) {
         int saveSlot = SaveSlotResolver.ResolveSlot(data.SaveUid);
         QuicksavePlayback.Start(PrepareSession(data, saveSlot), data);
         Logger.Info(
             QuicksaveConstants.LogTag,
-            $"Loading quicksave playback from {fullPath} in save slot {saveSlot}"
+            $"Loading quicksave playback from {source} in save slot {saveSlot}"
         );
     }
 

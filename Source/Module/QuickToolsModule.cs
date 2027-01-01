@@ -31,6 +31,7 @@ public class QuickToolsModule : EverestModule {
 
     public override void Load() {
         typeof(SpeedrunToolSaveLoadImports).ModInterop();
+        typeof(QuickToolsExports).ModInterop();
 
         LevelLoadHooks.Apply();
         BrowserHooks.Apply();
