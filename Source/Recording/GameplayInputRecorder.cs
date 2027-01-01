@@ -2,6 +2,7 @@ using Celeste.Mod.QuickTools.Interop;
 using Celeste.Mod.QuickTools.Playback;
 using Celeste.Mod.QuickTools.Quicksave;
 using Monocle;
+using TAS;
 
 namespace Celeste.Mod.QuickTools.Recording;
 
@@ -23,7 +24,7 @@ internal static class GameplayInputRecorder {
         !IsSuspended
         && !QuicksaveLoadFreeze.IsWaiting
         && !SpeedrunToolBridge.IsGameFrozen
-        && CelesteTasImports.IsTasActive?.Invoke() != true
+        && !Manager.Running
         && level is not { Paused: true, PauseMainMenuOpen: false };
 
     public static bool IsSuspended { get; private set; }

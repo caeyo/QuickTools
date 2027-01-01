@@ -30,7 +30,6 @@ public class QuickToolsModule : EverestModule {
     }
 
     public override void Initialize() {
-        typeof(CelesteTasImports).ModInterop();
         typeof(QuickToolsInterop).ModInterop();
         QuickToolsInterop.InitExports();
     }
