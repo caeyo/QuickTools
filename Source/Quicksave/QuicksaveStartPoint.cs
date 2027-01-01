@@ -8,34 +8,18 @@ internal sealed class QuicksaveStartPoint {
     [JsonPropertyName("areaMode")]
     public string SideMode { get; init; } = "Normal";
     public string? Level { get; init; }
-    public int? RespawnX { get; set; }
-    public int? RespawnY { get; set; }
+    public int? RespawnX { get; init; }
+    public int? RespawnY { get; init; }
 
-    public QuicksaveStartPoint Clone() => new() {
-        AreaSid = AreaSid,
-        SideMode = SideMode,
-        Level = Level,
-        RespawnX = RespawnX,
-        RespawnY = RespawnY,
+    public static QuicksaveStartPoint FromSession(Session session) => new() {
+        AreaSid = session.Area.SID,
+        SideMode = session.Area.Mode switch {
+            AreaMode.BSide => "BSide",
+            AreaMode.CSide => "CSide",
+            _ => "Normal",
+        },
+        Level = session.Level,
+        RespawnX = (int?) session.RespawnPoint?.X,
+        RespawnY = (int?) session.RespawnPoint?.Y,
     };
-
-    public static QuicksaveStartPoint FromSession(Session session) {
-        QuicksaveStartPoint point = new() {
-            AreaSid = session.Area.SID,
-            SideMode = session.Area.Mode switch {
-                AreaMode.Normal => "Normal",
-                AreaMode.BSide => "BSide",
-                AreaMode.CSide => "CSide",
-                _ => "Normal",
-            },
-            Level = session.Level,
-        };
-
-        if (session.RespawnPoint is { } respawn) {
-            point.RespawnX = (int) respawn.X;
-            point.RespawnY = (int) respawn.Y;
-        }
-
-        return point;
-    }
 }

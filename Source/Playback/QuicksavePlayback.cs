@@ -1,7 +1,6 @@
 using Celeste.Mod.QuickTools.Interop;
 using Celeste.Mod.QuickTools.Module;
 using Celeste.Mod.QuickTools.Quicksave;
-using Celeste.Mod.QuickTools.Recording;
 using System.Text;
 using Monocle;
 using TAS;
@@ -31,7 +30,7 @@ internal static class QuicksavePlayback {
 
         Reset();
 
-        loadedQuicksave = loaded.Clone();
+        loadedQuicksave = loaded;
         watching = true;
         playbackStarted = false;
 
@@ -169,7 +168,6 @@ internal static class QuicksavePlayback {
         }
 
         QuicksaveTracker.SeedFrom(data);
-        GameplayInputRecorder.ResetMapper();
         Logger.Info(
             QuicksaveConstants.LogTag,
             $"Seeded input tracker with {data.Inputs.Count} lines from loaded quicksave."

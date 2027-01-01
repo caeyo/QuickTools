@@ -6,26 +6,8 @@ using Monocle;
 namespace Celeste.Mod.QuickTools.Recording;
 
 internal static class GameplayInputRecorder {
-    private static TasActionsMapper? mapper;
-
-    public static void EnsureMapper() {
-        mapper ??= new TasActionsMapper();
-    }
-
-    public static void ClearMapper() {
-        mapper = null;
-    }
-
-    public static void ResetMapper() {
-        mapper?.Reset();
-    }
-
     public static void OnAfterInputUpdate() {
-        if (mapper == null || Engine.Scene is not Level level) {
-            return;
-        }
-
-        if (!QuicksaveTracker.IsTracking || !ShouldRecordFrame(level)) {
+        if (!QuicksaveTracker.IsTracking || Engine.Scene is not Level level || !ShouldRecordFrame(level)) {
             return;
         }
 
@@ -34,7 +16,7 @@ internal static class GameplayInputRecorder {
             return;
         }
 
-        mapper.Sample(level, player, QuicksaveTracker.InputBuffer);
+        QuicksaveTracker.RecordFrame(level, player);
     }
 
     private static bool ShouldRecordFrame(Level level) =>

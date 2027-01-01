@@ -3,7 +3,8 @@ using Celeste.Mod.QuickTools.Recording;
 namespace Celeste.Mod.QuickTools.Quicksave;
 
 internal static class QuicksaveTracker {
-    internal static InputLineBuffer InputBuffer { get; } = new();
+    private static readonly InputLineBuffer InputBuffer = new();
+    private static readonly TasActionsMapper Mapper = new();
     private static QuicksaveStartPoint? startPoint;
     private static string? startSessionXml;
     private static Dictionary<string, string>? startModSessions;
@@ -17,31 +18,33 @@ internal static class QuicksaveTracker {
             }
 
             return new QuicksaveData {
-                Start = startPoint.Clone(),
+                Start = startPoint,
                 Inputs = InputBuffer.Snapshot(),
                 // Session at input-buffer start — must match what playback begins from.
                 SessionXml = startSessionXml,
-                ModSessions = startModSessions == null
-                    ? null
-                    : new Dictionary<string, string>(startModSessions, StringComparer.OrdinalIgnoreCase),
+                ModSessions = startModSessions,
             };
         }
     }
 
-    public static void Reset(Session session, Level level) {
+    public static void Reset(Session session) {
         startPoint = QuicksaveStartPoint.FromSession(session);
         startSessionXml = SessionSnapshot.CaptureSessionXml(session);
         startModSessions = SessionSnapshot.CaptureModSessions();
         InputBuffer.Clear();
+        Mapper.Reset();
     }
 
     // After load, keep the quicksave's start + inputs as the base of the next tracking session.
     public static void SeedFrom(QuicksaveData data) {
-        startPoint = data.Start.Clone();
+        startPoint = data.Start;
         startSessionXml = data.SessionXml;
-        startModSessions = data.ModSessions == null
-            ? null
-            : new Dictionary<string, string>(data.ModSessions, StringComparer.OrdinalIgnoreCase);
+        startModSessions = data.ModSessions;
         InputBuffer.Seed(data.Inputs);
+        Mapper.Reset();
+    }
+
+    public static void RecordFrame(Level level, Player? player) {
+        Mapper.Sample(level, player, InputBuffer);
     }
 }

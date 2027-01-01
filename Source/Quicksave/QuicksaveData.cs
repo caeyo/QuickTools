@@ -28,18 +28,4 @@ internal sealed class QuicksaveData {
 
         return true;
     }
-
-    public QuicksaveData Clone() {
-        return new QuicksaveData {
-            Version = Version,
-            CreatedUtc = CreatedUtc,
-            SaveUid = SaveUid,
-            Start = Start.Clone(),
-            Inputs = [.. Inputs],
-            SessionXml = SessionXml,
-            ModSessions = ModSessions == null
-                ? null
-                : new Dictionary<string, string>(ModSessions, StringComparer.OrdinalIgnoreCase),
-        };
-    }
 }

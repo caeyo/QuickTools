@@ -1,6 +1,5 @@
 using Celeste.Mod.QuickTools.Module;
 using Celeste.Mod.QuickTools.Quicksave;
-using Celeste.Mod.QuickTools.Recording;
 using MonoMod.ModInterop;
 
 namespace Celeste.Mod.QuickTools.Interop;
@@ -57,7 +56,7 @@ public static class SpeedrunToolSaveLoadImports {
             savedValues[typeof(QuickToolsModule)] = modValues = [];
         }
 
-        modValues[TimelineKey] = timeline.Clone();
+        modValues[TimelineKey] = timeline;
         Logger.Info(
             QuicksaveConstants.LogTag,
             $"Embedded input timeline on SRT save ({timeline.Inputs.Count} lines)."
@@ -76,7 +75,6 @@ public static class SpeedrunToolSaveLoadImports {
         }
 
         QuicksaveTracker.SeedFrom(timeline);
-        GameplayInputRecorder.ResetMapper();
 
         Logger.Info(
             QuicksaveConstants.LogTag,
