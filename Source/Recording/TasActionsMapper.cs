@@ -6,13 +6,11 @@ internal class TasActionsMapper {
     private readonly AlternatingAction jump = new(",J", ",K");
     private readonly AlternatingAction dash = new(",X", ",C");
     private readonly AlternatingAction crouchDash = new(",Z", ",V");
-    private readonly AlternatingAction grab = new(",G", ",H");
 
     public void Reset(string lastLine = "") {
         jump.Reset(lastLine);
         dash.Reset(lastLine);
         crouchDash.Reset(lastLine);
-        grab.Reset(lastLine);
     }
 
     public string Sample(Level level, Player? player) {
@@ -24,7 +22,7 @@ internal class TasActionsMapper {
             actions += jump.Update(RawPressed(Input.Jump), Input.Jump.Check);
             actions += dash.Update(RawPressed(Input.Dash), Input.Dash.Check);
             actions += crouchDash.Update(RawPressed(Input.CrouchDash), Input.CrouchDash.Check);
-            actions += grab.Update(RawPressed(Input.Grab), Input.GrabCheck);
+            actions += Input.GrabCheck ? ",G" : "";
         }
 
         if (Input.Pause.Pressed || Input.Pause.Check || Input.ESC.Pressed
