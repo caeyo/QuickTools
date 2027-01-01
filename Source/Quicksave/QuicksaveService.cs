@@ -16,12 +16,10 @@ internal static class QuicksaveService {
             throw new InvalidOperationException("No SaveData is loaded.");
         }
 
-        directory = QuicksaveStore.ResolveDirectory(directory);
-        Directory.CreateDirectory(directory);
+        string path = QuicksaveStore.ResolveNewFile(directory, fileName);
 
         data.SaveUid = SaveSlotResolver.EnsureCurrentSaveUid();
         data.CreatedUtc = DateTime.UtcNow;
-        string path = Path.Combine(directory, QuicksaveStore.EnsureExtension(fileName));
         QuicksaveSerializer.Write(path, data);
         Logger.Info(QuicksaveConstants.LogTag, $"Saved quicksave to {path}");
     }
