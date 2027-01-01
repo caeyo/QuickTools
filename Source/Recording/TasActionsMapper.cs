@@ -36,7 +36,8 @@ internal class TasActionsMapper {
             actions += ",Q";
         }
 
-        if (menu && Input.MenuConfirm.Pressed && ShouldRecordConfirm(level)) {
+        bool confirm = Input.MenuConfirm.Pressed || (!level.Paused && Input.MenuCancel.Pressed);
+        if (menu && confirm && ShouldRecordConfirm(level)) {
             actions += ",O";
         }
 
