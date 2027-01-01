@@ -25,13 +25,11 @@ internal static class QuicksaveSerializer {
         QuicksaveData data = JsonSerializer.Deserialize<QuicksaveData>(File.ReadAllText(path), Options)
             ?? throw new InvalidDataException($"Failed to deserialize quicksave: {path}");
 
-        if (data.Version is < 1 or > QuicksaveData.CurrentVersion) {
+        if (data.Version != QuicksaveData.CurrentVersion) {
             throw new InvalidDataException($"Unsupported quicksave version {data.Version} in {path}");
         }
 
-        if (data.Version == 1) {
-            data.SaveUid = null;
-        } else if (string.IsNullOrWhiteSpace(data.SaveUid)) {
+        if (string.IsNullOrWhiteSpace(data.SaveUid)) {
             data.SaveUid = null;
         } else if (!QuicksaveData.IsValidSaveUid(data.SaveUid)) {
             throw new InvalidDataException($"Quicksave has an invalid save UID: {path}");
@@ -41,7 +39,7 @@ internal static class QuicksaveSerializer {
             throw new InvalidDataException($"Quicksave missing start area SID: {path}");
         }
 
-        if (data.Version >= 3 && string.IsNullOrWhiteSpace(data.SessionXml)) {
+        if (string.IsNullOrWhiteSpace(data.SessionXml)) {
             throw new InvalidDataException($"Quicksave missing session snapshot: {path}");
         }
 

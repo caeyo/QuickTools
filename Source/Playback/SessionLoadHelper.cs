@@ -12,7 +12,7 @@ internal static class SessionLoadHelper {
         int targetSlot = SaveSlotResolver.ResolveSlot(data.SaveUid);
         SaveSlotResolver.ActivateSaveSlot(targetSlot);
 
-        Session session = BuildSession(data);
+        Session session = SessionSnapshot.RestoreSession(data.SessionXml, data.Start);
         SessionSnapshot.RestoreModSessions(data.ModSessions);
         if (SaveData.Instance != null) {
             // Treat this load as the overworld stats baseline so return-to-map does not
@@ -22,14 +22,6 @@ internal static class SessionLoadHelper {
         }
 
         return session;
-    }
-
-    private static Session BuildSession(QuicksaveData data) {
-        if (!string.IsNullOrWhiteSpace(data.SessionXml)) {
-            return SessionSnapshot.RestoreSession(data.SessionXml, data.Start);
-        }
-
-        return data.Start.BuildSession();
     }
 
     private static string GetPlaybackBreakpointLine() {

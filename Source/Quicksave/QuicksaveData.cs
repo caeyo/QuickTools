@@ -10,7 +10,7 @@ internal sealed class QuicksaveData {
     public List<string> Inputs { get; init; } = [];
 
     // Session XML at input-buffer start (last death / load), not at save time.
-    public string? SessionXml { get; init; }
+    public string SessionXml { get; init; } = "";
 
     // Everest ModSession payloads at buffer start (YAML text, or base64: for binary).
     public Dictionary<string, string>? ModSessions { get; init; }

@@ -37,12 +37,6 @@ internal static class QuicksaveTracker {
 
     // After load, keep the quicksave's start + inputs as the base of the next tracking session.
     public static void SeedFrom(QuicksaveData data) {
-        if (string.IsNullOrWhiteSpace(data.SessionXml)) {
-            throw new InvalidOperationException(
-                "Cannot seed tracker from a quicksave without a session snapshot."
-            );
-        }
-
         startPoint = data.Start.Clone();
         startSessionXml = data.SessionXml;
         startModSessions = data.ModSessions == null
