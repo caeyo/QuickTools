@@ -155,7 +155,7 @@ internal sealed class BrowserView(
             return;
         }
 
-        if (QuicksaveTracker.IsTracking && ImGui.MenuItem("Save")) {
+        if (QuicksaveService.CanSave && ImGui.MenuItem("Save")) {
             state.RequestInlineEdit(InlineEditMode.Saving, BrowserNavigation.DefaultSaveName());
         }
 
@@ -199,7 +199,7 @@ internal sealed class BrowserView(
     }
 
     private void RenderFolderMenuItems(BrowserEntry entry) {
-        if (QuicksaveTracker.IsTracking && ImGui.MenuItem("Save To")) {
+        if (QuicksaveService.CanSave && ImGui.MenuItem("Save To")) {
             state.RequestInlineEdit(
                 InlineEditMode.SavingTo,
                 BrowserNavigation.DefaultSaveName(),
