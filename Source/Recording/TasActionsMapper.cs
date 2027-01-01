@@ -20,8 +20,7 @@ internal class TasActionsMapper {
 
         if (!menu) {
             actions += jump.Update(RawPressed(Input.Jump), Input.Jump.Check);
-            actions += dash.Update(RawPressed(Input.Dash), Input.Dash.Check);
-            actions += crouchDash.Update(RawPressed(Input.CrouchDash), Input.CrouchDash.Check);
+            actions += DashActions();
             actions += Input.GrabCheck ? ",G" : "";
         }
 
@@ -40,6 +39,20 @@ internal class TasActionsMapper {
         }
 
         return analog ? actions + MovementInputSampler.AnalogMovement() : actions;
+    }
+
+    private string DashActions() {
+        bool pressed = RawPressed(Input.Dash);
+        bool check = Input.Dash.Check;
+
+        if (Settings.Instance.CrouchDashMode == CrouchDashModes.Hold) {
+            bool crouch = pressed ? Input.CrouchDash.Check : crouchDash.Active;
+            return dash.Update(pressed && !crouch, check && !crouch)
+                + crouchDash.Update(pressed && crouch, check && crouch);
+        }
+
+        return dash.Update(pressed, check)
+            + crouchDash.Update(RawPressed(Input.CrouchDash), Input.CrouchDash.Check);
     }
 
     private static bool ShouldRecordConfirm(Level level) {

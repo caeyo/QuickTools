@@ -3,6 +3,8 @@ namespace Celeste.Mod.QuickTools.Recording;
 internal class AlternatingAction(string first, string second) {
     private string current = "";
 
+    public bool Active => current != "";
+
     public void Reset(string lastLine) =>
         current = lastLine.Contains(second) ? second : lastLine.Contains(first) ? first : "";
 
