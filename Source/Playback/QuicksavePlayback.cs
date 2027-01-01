@@ -10,6 +10,7 @@ namespace Celeste.Mod.QuickTools.Playback;
 internal static class QuicksavePlayback {
     private static readonly UTF8Encoding TasFileEncoding = new(encoderShouldEmitUTF8Identifier: false);
 
+    private static bool loadInline;
     private static bool watching;
     private static bool playbackStarted;
     private static string? tempTasPath;
@@ -26,7 +27,8 @@ internal static class QuicksavePlayback {
 
     public static void Start(Session session, QuicksaveData loaded) {
         string tasFilePath = WriteTempTasFile(loaded.Inputs);
-        LevelLoader loader = new(session) { PlayerIntroTypeOverride = loaded.Start.Intro };
+        LevelLoader loader = CreateLoader(session);
+        loader.PlayerIntroTypeOverride = loaded.Start.Intro;
         loader.Level.TimeActive = loaded.Start.TimeActive;
         loader.Level.RawTimeActive = loaded.Start.RawTimeActive;
         Engine.Scene = loader;
@@ -57,6 +59,20 @@ internal static class QuicksavePlayback {
         });
     }
 
+    public static void OnRunThreadStart(
+        On.Celeste.RunThread.orig_Start orig,
+        Action method,
+        string name,
+        bool highPriority
+    ) {
+        if (loadInline && name == "LEVEL_LOADER") {
+            RunThread.RunThreadWithLogging(method);
+            return;
+        }
+
+        orig(method, name, highPriority);
+    }
+
     public static void OnEngineUpdate() {
         if (!watching) {
             return;
@@ -82,6 +98,15 @@ internal static class QuicksavePlayback {
         }
 
         Finish();
+    }
+
+    private static LevelLoader CreateLoader(Session session) {
+        loadInline = true;
+        try {
+            return new LevelLoader(session);
+        } finally {
+            loadInline = false;
+        }
     }
 
     private static void Finish() {

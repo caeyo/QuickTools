@@ -6,9 +6,11 @@ namespace Celeste.Mod.QuickTools.Hooks;
 internal static class PlaybackHooks {
     public static void Apply() {
         On.Monocle.Engine.Update += OnEngineUpdate;
+        On.Celeste.RunThread.Start += QuicksavePlayback.OnRunThreadStart;
     }
 
     public static void Unapply() {
+        On.Celeste.RunThread.Start -= QuicksavePlayback.OnRunThreadStart;
         On.Monocle.Engine.Update -= OnEngineUpdate;
         QuicksavePlayback.Reset();
     }
