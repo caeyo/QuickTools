@@ -46,7 +46,7 @@ internal class TasActionsMapper {
         ref float? featherAngle,
         ref float? featherMagnitude
     ) {
-        if (MovementInputSampler.UsesAnalogLocomotion(player)) {
+        if (MovementInputSampler.UsesAnalogMovement(player)) {
             MovementInputSampler.AppendAnalogMovement(ref featherAngle, ref featherMagnitude);
             return;
         }

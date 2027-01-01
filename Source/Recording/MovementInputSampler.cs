@@ -10,8 +10,12 @@ internal static class MovementInputSampler {
     private const float AimSnapWide = MathF.PI / 8f; // 22.5°
     private const float AimSnapSkew = MathF.PI / 36f; // 5° — subtracted when angle < 0
 
-    internal static bool UsesAnalogLocomotion(Player? player) =>
-        player is { Dead: false, StateMachine.State: Player.StSwim or Player.StStarFly };
+    internal static bool UsesAnalogMovement(Player? player) =>
+        player is { Dead: false, StateMachine.State: Player.StSwim or Player.StStarFly }
+        && !IsDigital(Input.Feather.Value);
+
+    private static bool IsDigital(Vector2 value) =>
+        value.X is -1f or 0f or 1f && value.Y is -1f or 0f or 1f;
 
     internal static void AppendCardinalDirections(Level level, List<string> actions) {
         if (level.Paused) {
@@ -109,32 +113,13 @@ internal static class MovementInputSampler {
     }
 
     internal static void AppendAnalogMovement(ref float? featherAngle, ref float? featherMagnitude) {
-        Vector2 aim = Input.Aim.Value;
-        if (aim == Vector2.Zero) {
-            aim = CardinalFallbackAim();
-        }
-
-        if (aim == Vector2.Zero) {
-            return;
-        }
-
-        float angle = MathHelper.ToDegrees(MathF.Atan2(aim.X, -aim.Y));
+        Vector2 feather = Input.Feather.Value;
+        float angle = MathHelper.ToDegrees(MathF.Atan2(feather.X, -feather.Y));
         if (angle < 0f) {
             angle += 360f;
         }
 
         featherAngle = MathF.Round(angle);
-        featherMagnitude = MathHelper.Clamp(aim.Length(), 0f, 1f);
-    }
-
-    private static Vector2 CardinalFallbackAim() {
-        int moveX = Input.MoveX.Value;
-        int moveY = Input.MoveY.Value;
-        if (moveX == 0 && moveY == 0) {
-            return Vector2.Zero;
-        }
-
-        // MoveY is screen-space: negative is up, positive is down
-        return new Vector2(moveX, -moveY);
+        featherMagnitude = MathHelper.Clamp(feather.Length(), 0f, 1f);
     }
 }
