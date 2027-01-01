@@ -41,7 +41,7 @@ internal static class QuicksaveTracker {
         startSessionXml = data.SessionXml;
         startModSessions = data.ModSessions;
         InputBuffer.Seed(data.Inputs);
-        Mapper.Reset();
+        Mapper.Reset(data.Inputs.LastOrDefault(""));
     }
 
     public static void RecordFrame(Level level, Player? player) {

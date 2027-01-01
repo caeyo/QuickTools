@@ -8,11 +8,11 @@ internal class TasActionsMapper {
     private readonly AlternatingAction crouchDash = new(",Z", ",V");
     private readonly AlternatingAction grab = new(",G", ",H");
 
-    public void Reset() {
-        jump.Reset();
-        dash.Reset();
-        crouchDash.Reset();
-        grab.Reset();
+    public void Reset(string lastLine = "") {
+        jump.Reset(lastLine);
+        dash.Reset(lastLine);
+        crouchDash.Reset(lastLine);
+        grab.Reset(lastLine);
     }
 
     public string Sample(Level level, Player? player) {
