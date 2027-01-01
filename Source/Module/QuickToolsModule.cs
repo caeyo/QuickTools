@@ -34,7 +34,7 @@ public class QuickToolsModule : EverestModule {
 
         LevelLoadHooks.Apply();
         BrowserInputHooks.Apply();
-        RecordingHooks.Apply();
+        InputHooks.Apply();
         PlaybackHooks.Apply();
         LoadFreezeHooks.Apply();
         SpeedrunToolSaveLoadImports.Apply();
@@ -55,7 +55,7 @@ public class QuickToolsModule : EverestModule {
 
         LoadFreezeHooks.Unapply();
         PlaybackHooks.Unapply();
-        RecordingHooks.Unapply();
+        InputHooks.Unapply();
         BrowserInputHooks.Unapply();
         SpeedrunToolSaveLoadImports.Unapply();
         LevelLoadHooks.Unapply();

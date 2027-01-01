@@ -7,23 +7,19 @@ internal static class BrowserInputHooks {
     private static readonly BrowserHotkeyBlocker HotkeyBlocker = new();
 
     public static void Apply() {
-        On.Monocle.MInput.Update += OnMInputUpdate;
         On.Celeste.ScreenWipe.Update += OnScreenWipeUpdate;
     }
 
     public static void Unapply() {
         HotkeyBlocker.Detach();
         On.Celeste.ScreenWipe.Update -= OnScreenWipeUpdate;
-        On.Monocle.MInput.Update -= OnMInputUpdate;
     }
 
     internal static void OnBrowserOpened() => HotkeyBlocker.Attach();
 
     internal static void OnBrowserClosed() => HotkeyBlocker.Detach();
 
-    private static void OnMInputUpdate(On.Monocle.MInput.orig_Update orig) {
-        orig();
-
+    internal static void OnAfterInputUpdate() {
         if (BrowserHandler.Instance is not { Visible: true } browser) {
             return;
         }
