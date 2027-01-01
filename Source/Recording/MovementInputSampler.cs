@@ -27,19 +27,19 @@ internal static class MovementInputSampler {
     internal static void AppendCardinalDirections(Level level, List<string> actions) {
         if (level.Paused) {
             if (Input.MenuLeft.Check) {
-                actions.Add(TasActionTokens.Plain('L'));
+                actions.Add("L");
             }
 
             if (Input.MenuRight.Check) {
-                actions.Add(TasActionTokens.Plain('R'));
+                actions.Add("R");
             }
 
             if (Input.MenuUp.Check) {
-                actions.Add(TasActionTokens.Plain('U'));
+                actions.Add("U");
             }
 
             if (Input.MenuDown.Check) {
-                actions.Add(TasActionTokens.Plain('D'));
+                actions.Add("D");
             }
 
             return;
@@ -55,10 +55,10 @@ internal static class MovementInputSampler {
         int moveX = Input.MoveX.Value;
         int moveY = Input.MoveY.Value;
 
-        AppendDirection(actions, moveX < 0, aimLeft, 'L');
-        AppendDirection(actions, moveX > 0, aimRight, 'R');
-        AppendDirection(actions, moveY < 0, aimUp, 'U');
-        AppendDirection(actions, moveY > 0, aimDown, 'D');
+        AppendDirection(actions, moveX < 0, aimLeft, "L", "ML", "AL");
+        AppendDirection(actions, moveX > 0, aimRight, "R", "MR", "AR");
+        AppendDirection(actions, moveY < 0, aimUp, "U", "MU", "AU");
+        AppendDirection(actions, moveY > 0, aimDown, "D", "MD", "AD");
     }
 
     // Lifted from Celeste.Input.GetAimVector
@@ -102,13 +102,20 @@ internal static class MovementInputSampler {
         down = aim.Y > AimComponentEpsilon;
     }
 
-    private static void AppendDirection(List<string> actions, bool move, bool aim, char plain) {
+    private static void AppendDirection(
+        List<string> actions,
+        bool move,
+        bool aim,
+        string both,
+        string moveOnly,
+        string aimOnly
+    ) {
         if (move && aim) {
-            actions.Add(TasActionTokens.Plain(plain));
+            actions.Add(both);
         } else if (move) {
-            actions.Add(TasActionTokens.Move(plain));
+            actions.Add(moveOnly);
         } else if (aim) {
-            actions.Add(TasActionTokens.Aim(plain));
+            actions.Add(aimOnly);
         }
     }
 

@@ -56,12 +56,12 @@ internal class TasActionsMapper {
 
     private void AppendJump(List<string> actions) {
         jumpSlot = TwoSlotEncoder.Update(jumpSlot, RawPressed(Input.Jump), Input.Jump.Check);
-        AppendSlot(actions, jumpSlot, 'J', 'K');
+        AppendSlot(actions, jumpSlot, "J", "K");
     }
 
     private void AppendDash(List<string> actions) {
         dashSlot = TwoSlotEncoder.Update(dashSlot, RawPressed(Input.Dash), Input.Dash.Check);
-        AppendSlot(actions, dashSlot, 'X', 'C');
+        AppendSlot(actions, dashSlot, "X", "C");
     }
 
     private void AppendCrouchDash(List<string> actions) {
@@ -70,25 +70,25 @@ internal class TasActionsMapper {
             RawPressed(Input.CrouchDash),
             Input.CrouchDash.Check
         );
-        AppendSlot(actions, crouchDashSlot, 'Z', 'V');
+        AppendSlot(actions, crouchDashSlot, "Z", "V");
     }
 
     private void AppendGrab(List<string> actions) {
         grabSlot = TwoSlotEncoder.Update(grabSlot, RawPressed(Input.Grab), Input.GrabCheck);
-        AppendSlot(actions, grabSlot, 'G', 'H');
+        AppendSlot(actions, grabSlot, "G", "H");
     }
 
     private void AppendMenuInputs(Level level, bool menu, List<string> actions) {
         if (Input.Pause.Pressed || Input.Pause.Check) {
-            actions.Add(TasActionTokens.Pause);
+            actions.Add("S");
         }
 
         if (Input.QuickRestart.Pressed) {
-            actions.Add(TasActionTokens.QuickRestart);
+            actions.Add("Q");
         }
 
         if (menu && Input.MenuConfirm.Pressed && ShouldRecordConfirm(level)) {
-            actions.Add(TasActionTokens.MenuConfirm);
+            actions.Add("O");
         }
     }
 
@@ -141,14 +141,9 @@ internal class TasActionsMapper {
     private static bool RawPressed(VirtualButton button) =>
         button.Binding.Pressed(button.GamepadIndex, button.Threshold);
 
-    private static void AppendSlot(List<string> actions, TasPressSlot slot, char slotAChar, char slotBChar) {
-        switch (slot) {
-            case TasPressSlot.A:
-            case TasPressSlot.B:
-                actions.Add(TasActionTokens.ForSlot(slot, slotAChar, slotBChar));
-                break;
-            case TasPressSlot.None:
-                break;
+    private static void AppendSlot(List<string> actions, TasPressSlot slot, string slotA, string slotB) {
+        if (slot != TasPressSlot.None) {
+            actions.Add(slot == TasPressSlot.A ? slotA : slotB);
         }
     }
 }
